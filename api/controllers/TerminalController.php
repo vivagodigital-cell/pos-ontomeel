@@ -177,7 +177,7 @@ try {
                     $balance = $stmt->fetchColumn();
 
                     if ($balance < $walletAmount) {
-                        throw new Exception("Insufficient member balance for fund allocation. Available: ৳$balance");
+                        throw new Exception("Insufficient member balance for fund allocation. Available: BDT $balance");
                     }
 
                     $stmt = $pdo->prepare("UPDATE members SET acc_balance = acc_balance - ? WHERE id = ?");

@@ -1135,7 +1135,7 @@
                         <div
                             style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
                             <span style="color: var(--text-muted);">Subtotal</span>
-                            <span id="cartSubtotal" style="font-weight: 700;">৳0.00</span>
+                            <span id="cartSubtotal" style="font-weight: 700;">BDT 0.00</span>
                         </div>
                         <div
                             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.9rem;">
@@ -1149,9 +1149,9 @@
                                 </div>
                                 <div style="position: relative; display: flex; align-items: center;">
                                     <input type="number" id="cartDiscount" class="checkout-input"
-                                        style="width: 80px; padding: 4px 8px 4px 20px; text-align: right; height: 30px; margin: 0; font-size: 0.85rem; border-radius: 8px;"
+                                        style="width: 85px; padding: 4px 8px 4px 32px; text-align: right; height: 30px; margin: 0; font-size: 0.85rem; border-radius: 8px;"
                                         placeholder="0" min="0" step="any" onkeyup="applyDiscount('amount')" onchange="applyDiscount('amount')">
-                                    <span style="position: absolute; left: 8px; font-size: 0.75rem; color: #94a3b8;">৳</span>
+                                    <span style="position: absolute; left: 8px; font-size: 0.7rem; color: #94a3b8; font-weight: 600;">BDT</span>
                                 </div>
                             </div>
                         </div>
@@ -1159,7 +1159,7 @@
                         <div
                             style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; color: var(--text-header); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-light);">
                             <span>Total</span>
-                            <span id="cartTotal">৳0.00</span>
+                            <span id="cartTotal">BDT 0.00</span>
                         </div>
 
                         <div class="action-btns">
@@ -1213,11 +1213,11 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: #f8fafc; padding: 15px; border-radius: 16px;">
                 <div>
                     <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700; margin: 0;">Total Payable</p>
-                    <span id="modalTotal" style="color: var(--primary-blue); font-weight: 800; font-size: 1.5rem;">৳0.00</span>
+                    <span id="modalTotal" style="color: var(--primary-blue); font-weight: 800; font-size: 1.5rem;">BDT 0.00</span>
                 </div>
                 <div style="text-align: right;">
                     <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700; margin: 0;">Remaining</p>
-                    <span id="paymentRemaining" style="color: #ef4444; font-weight: 800; font-size: 1.5rem;">৳0.00</span>
+                    <span id="paymentRemaining" style="color: #ef4444; font-weight: 800; font-size: 1.5rem;">BDT 0.00</span>
                 </div>
             </div>
 
@@ -1509,7 +1509,7 @@
         }
 
         function calculateSplitPayment() {
-            const totalPayable = parseFloat(document.getElementById('modalTotal').innerText.replace('৳', ''));
+            const totalPayable = parseFloat(document.getElementById('modalTotal').innerText.replace(/[^0-9.]/g, ''));
             const inputs = document.querySelectorAll('.pay-amount-input');
             let totalPaid = 0;
             
@@ -1519,7 +1519,7 @@
 
             const remaining = totalPayable - totalPaid;
             const remainingEl = document.getElementById('paymentRemaining');
-            remainingEl.innerText = '৳' + remaining.toFixed(2);
+            remainingEl.innerText = 'BDT ' + remaining.toFixed(2);
             
             if (Math.abs(remaining) < 0.01) {
                 remainingEl.style.color = '#16a34a'; // Green
@@ -1694,7 +1694,7 @@
                                 ${categoryLabel}
                                 ${book.isbn ? `<div class="book-isbn" style="margin:0;">SKU: ${book.isbn}</div>` : ''}
                             </div>
-                            <div class="book-price-tag">৳${parseFloat(book.sell_price).toFixed(2)}</div>
+                            <div class="book-price-tag">BDT ${parseFloat(book.sell_price).toFixed(2)}</div>
                         </div>
                     `;
                 } else {
@@ -1722,7 +1722,7 @@
                                 <div class="book-meta" style="margin:0;">${book.author || ''}</div>
                             </div>
                             ${book.isbn ? `<div class="book-isbn">ISBN: ${book.isbn}</div>` : ''}
-                            <div class="book-price-tag">৳${parseFloat(book.sell_price).toFixed(2)}</div>
+                            <div class="book-price-tag">BDT ${parseFloat(book.sell_price).toFixed(2)}</div>
                         </div>
                     `;
                 }
@@ -1881,8 +1881,8 @@
 
             if (cart.length === 0) {
                 list.innerHTML = `<div style="text-align: center; color: var(--text-muted); margin-top: 5rem; padding: 2rem;"><div style="position: relative; display: inline-block;"><i class="fa-solid fa-basket-shopping" style="font-size: 3.5rem; opacity: 0.05; display: block; margin-bottom: 1.5rem;"></i><i class="fa-solid fa-plus" style="position: absolute; bottom: 15px; right: -5px; font-size: 1.2rem; opacity: 0.2; color: var(--primary-blue);"></i></div><div style="font-weight: 700; font-size: 0.9rem; opacity: 0.4;">Your cart is empty</div><div style="font-size: 0.75rem; opacity: 0.4; margin-top: 4px;">Search and add books to start</div></div>`;
-                totalEl.innerText = '৳0.00';
-                if (subtotalEl) subtotalEl.innerText = '৳0.00';
+                totalEl.innerText = 'BDT 0.00';
+                if (subtotalEl) subtotalEl.innerText = 'BDT 0.00';
                 countEl.innerText = cart.reduce((sum, item) => sum + item.qty, 0);
                 if (discountInput) discountInput.value = '';
                 const discountPercentInput = document.getElementById('cartDiscountPercent');
@@ -1899,7 +1899,7 @@
                     <img src="${item.displayImage}" class="cart-img" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(item.title)}&background=eff6ff&color=2563eb&bold=true'">
                     <div class="cart-details">
                         <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-header); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;">${item.title}</div>
-                        <div style="font-size: 0.85rem; color: var(--primary-blue); font-weight: 700; margin-top: 4px;">৳${parseFloat(item.sell_price).toFixed(2)}</div>
+                        <div style="font-size: 0.85rem; color: var(--primary-blue); font-weight: 700; margin-top: 4px;">BDT ${parseFloat(item.sell_price).toFixed(2)}</div>
                     </div>
                     
                     <div class="qty-control" style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 4px 6px; border-radius: 12px; border: 1px solid #f1f5f9; margin-right: 5px;">
@@ -1936,8 +1936,8 @@
             }
             const total = subtotal - discount;
 
-            if (subtotalEl) subtotalEl.innerText = '৳' + subtotal.toFixed(2);
-            totalEl.innerText = '৳' + total.toFixed(2);
+            if (subtotalEl) subtotalEl.innerText = 'BDT ' + subtotal.toFixed(2);
+            totalEl.innerText = 'BDT ' + total.toFixed(2);
             countEl.innerText = cart.reduce((sum, item) => sum + item.qty, 0);
         }
 
@@ -1965,7 +1965,7 @@
                         resultsBox.innerHTML = searchResults.map((m, index) => `
                             <div class="result-item" onclick="selectMemberByIndex(${index})">
                                 <span class="result-name">${m.full_name}</span>
-                                <span class="result-id">${m.membership_id} • Balance: ৳${m.acc_balance}</span>
+                                <span class="result-id">${m.membership_id} • Balance: BDT ${m.acc_balance}</span>
                             </div>
                         `).join('');
                         resultsBox.style.display = 'block';
@@ -1991,7 +1991,7 @@
             document.getElementById('selMemberPlan').innerText = member.membership_plan || 'None';
             document.getElementById('selMemberPlan').style.display = member.membership_plan === 'None' ? 'none' : 'inline-block';
             document.getElementById('selMemberId').innerText = `MEMBERSHIP ID: ${member.membership_id}`;
-            document.getElementById('selMemberBal').innerText = `৳${member.acc_balance}`;
+            document.getElementById('selMemberBal').innerText = `BDT ${member.acc_balance}`;
 
             const expiry = member.plan_expire_date ? new Date(member.plan_expire_date).toLocaleDateString() : 'N/A';
             document.getElementById('selMemberExpiry').innerText = expiry;
@@ -2159,7 +2159,7 @@
                 // Auto-fill first method (Cash) with full amount for convenience
                 const inputs = document.querySelectorAll('.pay-amount-input');
                 if (inputs[0]) {
-                    inputs[0].value = parseFloat(totalAmount.replace('৳', '')).toFixed(2);
+                    inputs[0].value = parseFloat(totalAmount.replace(/[^0-9.]/g, '')).toFixed(2);
                 }
                 
                 document.getElementById('checkoutModal').style.display = 'flex';
@@ -2194,7 +2194,7 @@
         }
 
         async function processOrder() {
-            const totalAmount = parseFloat(document.getElementById('modalTotal').innerText.replace('৳', ''));
+            const totalAmount = parseFloat(document.getElementById('modalTotal').innerText.replace(/[^0-9.]/g, ''));
             const inputs = document.querySelectorAll('.pay-amount-input');
             let paymentDetails = [];
             let walletAmount = 0;
@@ -2203,7 +2203,7 @@
                 const amount = parseFloat(input.value) || 0;
                 if (amount > 0) {
                     const method = input.getAttribute('data-method');
-                    paymentDetails.push(`${method}: ৳${amount.toFixed(2)}`);
+                    paymentDetails.push(`${method}: BDT ${amount.toFixed(2)}`);
                     if (method === 'Wallet') {
                         walletAmount = amount;
                     }
@@ -2218,7 +2218,7 @@
                     return;
                 }
                 if (parseFloat(selectedMember.acc_balance) < walletAmount) {
-                    showToast(`Insufficient balance! Member has ৳${selectedMember.acc_balance} but ৳${walletAmount.toFixed(2)} is required from wallet.`, 'error');
+                    showToast(`Insufficient balance! Member has BDT ${selectedMember.acc_balance} but BDT ${walletAmount.toFixed(2)} is required from wallet.`, 'error');
                     return;
                 }
             }
@@ -2298,7 +2298,7 @@
                 <tr>
                     <td>${item.title}</td>
                     <td>${item.qty}</td>
-                    <td style="text-align: right;">৳${(parseFloat(item.sell_price) * item.qty).toFixed(2)}</td>
+                    <td style="text-align: right;">BDT ${(parseFloat(item.sell_price) * item.qty).toFixed(2)}</td>
                 </tr>
             `).join('');
 
@@ -2355,9 +2355,9 @@
                     </table>
                     
                     <div class="receipt-totals">
-                        <div class="receipt-row"><span>Subtotal:</span> <span>৳${(payload.subtotal || payload.total).toFixed(2)}</span></div>
-                        <div class="receipt-row"><span>Discount:</span> <span>৳${(payload.discount || 0).toFixed(2)}</span></div>
-                        <div class="receipt-row total-bold"><span>Total:</span> <span>৳${payload.total.toFixed(2)}</span></div>
+                        <div class="receipt-row"><span>Subtotal:</span> <span>BDT ${(payload.subtotal || payload.total).toFixed(2)}</span></div>
+                        <div class="receipt-row"><span>Discount:</span> <span>BDT ${(payload.discount || 0).toFixed(2)}</span></div>
+                        <div class="receipt-row total-bold"><span>Total:</span> <span>BDT ${payload.total.toFixed(2)}</span></div>
                     </div>
 
                     <div class="in-words">
@@ -2376,7 +2376,7 @@
 
                     <div style="margin-top: 15px; text-align: center; opacity: 0.8;">
                         <p style="margin: 0; font-size: 11px; font-weight: 800;">Thank You for Shopping!</p>
-                        <p style="margin: 0; font-size: 9px;">Software by VivaGo Digital</p>
+                        <p style="margin: 0; font-size: 9px;">Software by VIVAGO TECHNOLOGIES</p>
                     </div>
                 </div>
             `;

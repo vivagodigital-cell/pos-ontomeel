@@ -180,7 +180,7 @@ try {
                         'phone' => $normPhone,
                         'raw_phone' => $b['phone'],
                         'category' => $channelLabel . ' Buyer',
-                        'sub_category' => $b['total_orders'] . ' Order(s) · ৳' . number_format($b['total_spent'], 0),
+                        'sub_category' => $b['total_orders'] . ' Order(s) · BDT ' . number_format($b['total_spent'], 0),
                         'plan' => $b['membership_plan'] ?: 'None',
                         'buyer_type' => $b['buyer_type'],
                         'status' => $b['buyer_type'],

@@ -924,11 +924,11 @@
                             <input type="number" name="min_stock_level" id="itemMinStock" value="5" min="0" class="bk-field">
                         </div>
                         <div class="bk-group">
-                            <label class="bk-label">Sell Price (৳)</label>
+                            <label class="bk-label">Sell Price (BDT)</label>
                             <input type="number" name="sell_price" id="itemPrice" value="0" min="0" step="0.01" class="bk-field bk-field-price">
                         </div>
                         <div class="bk-group">
-                            <label class="bk-label">Purchase Price (৳)</label>
+                            <label class="bk-label">Purchase Price (BDT)</label>
                             <input type="number" name="purchase_price" id="itemCost" value="0" min="0" step="0.01" class="bk-field">
                         </div>
                     </div>
@@ -994,7 +994,7 @@
             <div class="barcode-brand">Ontomeel</div>
             <div class="barcode-name" id="printName">Item Name</div>
             <svg id="barcodeCanvas" class="barcode-svg"></svg>
-            <div class="barcode-price" id="printPrice">৳0</div>
+            <div class="barcode-price" id="printPrice">BDT 0</div>
         </div>
     </div>
 
@@ -1099,7 +1099,7 @@
                         </div>
                     </div>
                     <div class="card-footer">
-                        <div class="price-tag">৳${parseFloat(item.sell_price).toFixed(0)}</div>
+                        <div class="price-tag">BDT ${parseFloat(item.sell_price).toFixed(0)}</div>
                         <div style="display:flex; gap:5px;">
                             <button class="card-btn stock-btn" onclick="openRestock(${item.id}, '${item.source_table}')" title="Restock"><i class="fa-solid fa-plus"></i></button>
                             <button class="card-btn" style="background:#f1f5f9; color:#475569;" onclick='printBarcode(${JSON.stringify(item).replace(/'/g, "&apos;")})' title="Print Barcode">
@@ -1326,7 +1326,7 @@
                 return;
             }
             document.getElementById('printName').innerText = item.title;
-            document.getElementById('printPrice').innerText = 'Price: ' + parseFloat(item.sell_price).toFixed(0);
+            document.getElementById('printPrice').innerText = 'Price: BDT ' + parseFloat(item.sell_price).toFixed(0);
             JsBarcode("#barcodeCanvas", barcode, {
                 format: "CODE128", width: 2, height: 45, displayValue: true, fontSize: 28, margin: 0
             });

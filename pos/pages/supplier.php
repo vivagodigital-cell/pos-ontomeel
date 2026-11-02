@@ -556,7 +556,7 @@
 
                     <div style="background: var(--text-header); color: white; padding: 1.5rem; border-radius: 20px; text-align: right;">
                         <div style="font-size: 0.7rem; font-weight: 800; opacity: 0.7; margin-bottom: 5px; text-transform: uppercase;">Total Purchase Amount</div>
-                        <div id="purTotalDisplay" style="font-size: 1.75rem; font-weight: 800; font-family: 'Inter', sans-serif;">৳0.00</div>
+                        <div id="purTotalDisplay" style="font-size: 1.75rem; font-weight: 800; font-family: 'Inter', sans-serif;">BDT 0.00</div>
                     </div>
                 </div>
 
@@ -582,7 +582,7 @@
             <div style="padding: 2rem;">
                 <div style="background: #fef2f2; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
                     <span style="font-size: 0.75rem; color: #ef4444; font-weight: 800;">CURRENT OUTSTANDING</span>
-                    <div id="payDueDisplay" style="font-size: 1.5rem; font-weight: 800; color: #b91c1c;">৳0.00</div>
+                    <div id="payDueDisplay" style="font-size: 1.5rem; font-weight: 800; color: #b91c1c;">BDT 0.00</div>
                 </div>
                 <div class="input-group">
                     <label style="font-size: 0.7rem; font-weight: 800; color: var(--text-muted);">PAYMENT AMOUNT</label>
@@ -959,7 +959,7 @@
                             <div style="font-size:0.85rem;">${s.contact || 'N/A'}</div>
                             <div style="font-size:0.75rem; color:var(--text-muted);">${s.address || ''}</div>
                         </td>
-                        <td style="color:#ef4444; font-weight:700;">৳${s.total_due}</td>
+                        <td style="color:#ef4444; font-weight:700;">BDT ${s.total_due}</td>
                         <td style="text-align:right; white-space:nowrap;">
                             <button onclick='editSupplier(${JSON.stringify(s).replace(/'/g, "&apos;")})' 
                                 style="background:none; border:none; color:var(--primary-blue); cursor:pointer; font-size:1.1rem; margin-right:12px;" title="Edit Supplier">
@@ -1047,7 +1047,7 @@
 
         function openPayModal(id, name, due) {
             activeSupplierId = id;
-            document.getElementById('payDueDisplay').innerText = "৳" + due;
+            document.getElementById('payDueDisplay').innerText = "BDT " + due;
             document.getElementById('payAmount').value = due;
             openModal('payModal');
             document.querySelector('#payModal h2').innerText = "Payment to: " + name;
@@ -1110,7 +1110,7 @@
                         <td style="font-weight:700; color:var(--text-header);">${b.title}</td>
                         <td>${author}</td>
                         <td><span style="background: #f1f5f9; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">${b.category_name || 'General'}</span></td>
-                        <td style="text-align:right; font-weight:700; color: var(--primary-blue);">৳${price.toFixed(2)}</td>
+                        <td style="text-align:right; font-weight:700; color: var(--primary-blue);">BDT ${price.toFixed(2)}</td>
                         <td style="text-align:center; font-weight:600;">${procured}</td>
                         <td style="text-align:center;">
                             <span class="stock-badge ${badgeClass}">${badgeText} (${stock})</span>
@@ -1150,8 +1150,8 @@
                         <tr>
                             <td>${r.purchase_date}</td>
                             <td>${r.category}</td>
-                            <td style="font-weight:700;">৳${parseFloat(r.total_amount).toLocaleString()}</td>
-                            <td style="color:#10b981;">৳${parseFloat(r.paid_amount).toLocaleString()}</td>
+                            <td style="font-weight:700;">BDT ${parseFloat(r.total_amount).toLocaleString()}</td>
+                            <td style="color:#10b981;">BDT ${parseFloat(r.paid_amount).toLocaleString()}</td>
                             <td><span class="status-badge ${statusClass}">${r.payment_status}</span></td>
                             <td style="text-align:right;">
                                 <button class="btn-fund" style="background:#f1f5f9; color:var(--text-header); padding:6px 10px; border:none; border-radius:8px; cursor:pointer;" onclick="viewInvoice(${r.id})">
@@ -1171,7 +1171,7 @@
                 document.getElementById('statementPaymentsBody').innerHTML = payments.map(p => `
                     <tr>
                         <td>${new Date(p.payment_date).toLocaleDateString()}</td>
-                        <td style="font-weight:700; color:#10b981;">৳${parseFloat(p.amount).toLocaleString()}</td>
+                        <td style="font-weight:700; color:#10b981;">BDT ${parseFloat(p.amount).toLocaleString()}</td>
                         <td>${p.method}</td>
                         <td style="font-size:0.8rem; color:var(--text-muted);">${p.notes || '-'}</td>
                         <td style="text-align:right;">
@@ -1217,8 +1217,8 @@
                         <tr>
                             <td style="white-space: nowrap;">${r.purchase_date}</td>
                             <td style="font-weight:700;">${r.category || 'General'}</td>
-                            <td style="font-weight:700;">৳${parseFloat(r.total_amount).toLocaleString()}</td>
-                            <td style="color:#10b981;">৳${parseFloat(r.paid_amount).toLocaleString()}</td>
+                            <td style="font-weight:700;">BDT ${parseFloat(r.total_amount).toLocaleString()}</td>
+                            <td style="color:#10b981;">BDT ${parseFloat(r.paid_amount).toLocaleString()}</td>
                             <td><span class="status-badge ${statusClass}">${r.payment_status}</span></td>
                             <td>${r.supplier_name || 'N/A'}</td>
                             <td style="text-align:right; white-space:nowrap; display:flex; gap:5px; justify-content:flex-end;">
@@ -1351,7 +1351,7 @@
                 const qty = parseInt(row.querySelector('.pur-item-qty').value) || 0;
                 total += cost * qty;
             });
-            document.getElementById('purTotalDisplay').innerText = "৳" + total.toFixed(2);
+            document.getElementById('purTotalDisplay').innerText = "BDT " + total.toFixed(2);
             // Default: Paid amount equals total unless manually edited
             // document.getElementById('purPaid').value = total.toFixed(2);
         }
@@ -1453,8 +1453,8 @@
                             <td style="padding: 12px 15px; font-weight: 700; color: var(--text-header);">${item.item_name}${authorText}</td>
                             <td style="padding: 12px 15px; color: var(--text-muted); font-family: monospace;">${item.isbn || '-'}</td>
                             <td style="padding: 12px 15px; text-align: center; font-weight: 700;">${item.quantity}</td>
-                            <td style="padding: 12px 15px; text-align: right;">৳${parseFloat(item.unit_cost).toLocaleString()}</td>
-                            <td style="padding: 12px 15px; text-align: right; font-weight: 700; color: var(--primary-blue);">৳${parseFloat(item.total_item_cost).toLocaleString()}</td>
+                            <td style="padding: 12px 15px; text-align: right;">BDT ${parseFloat(item.unit_cost).toLocaleString()}</td>
+                            <td style="padding: 12px 15px; text-align: right; font-weight: 700; color: var(--primary-blue);">BDT ${parseFloat(item.total_item_cost).toLocaleString()}</td>
                         </tr>
                     `;
                 }).join('');
@@ -1463,9 +1463,9 @@
                 const paid = parseFloat(p.paid_amount);
                 const due = total - paid;
 
-                document.getElementById('invSubtotal').innerText = `৳${total.toLocaleString()}`;
-                document.getElementById('invPaid').innerText = `৳${paid.toLocaleString()}`;
-                document.getElementById('invDue').innerText = `৳${due.toLocaleString()}`;
+                document.getElementById('invSubtotal').innerText = `BDT ${total.toLocaleString()}`;
+                document.getElementById('invPaid').innerText = `BDT ${paid.toLocaleString()}`;
+                document.getElementById('invDue').innerText = `BDT ${due.toLocaleString()}`;
                 document.getElementById('invNote').innerText = p.note || 'No additional notes provided.';
 
                 openModal('invoiceModal');

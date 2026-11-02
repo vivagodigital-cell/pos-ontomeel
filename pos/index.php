@@ -210,7 +210,7 @@
                         <i class="fa-solid fa-bangladeshi-taka-sign"></i>
                     </div>
                     <span class="stat-title">Today's Revenue</span>
-                    <div class="stat-value">৳0</div>
+                    <div class="stat-value">BDT 0</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon icon-pink">
@@ -380,7 +380,7 @@
                         const cd = JSON.parse(cachedDashboard);
                         if (cd.active_borrows !== undefined) {
                             document.querySelector('.stat-card:nth-child(1) .stat-value').innerText = cd.active_borrows;
-                            document.querySelector('.stat-card:nth-child(2) .stat-value').innerText = '৳' + cd.today_sales;
+                            document.querySelector('.stat-card:nth-child(2) .stat-value').innerText = 'BDT ' + cd.today_sales;
                             document.querySelector('.stat-card:nth-child(3) .stat-value').innerText = cd.total_members;
                             document.querySelector('.stat-card:nth-child(4) .stat-value').innerText = cd.overdue_books;
                         }
@@ -400,7 +400,7 @@
 
                 if (data.active_borrows !== undefined) {
                     document.querySelector('.stat-card:nth-child(1) .stat-value').innerText = data.active_borrows;
-                    document.querySelector('.stat-card:nth-child(2) .stat-value').innerText = '৳' + data.today_sales;
+                    document.querySelector('.stat-card:nth-child(2) .stat-value').innerText = 'BDT ' + data.today_sales;
                     document.querySelector('.stat-card:nth-child(3) .stat-value').innerText = data.total_members;
                     document.querySelector('.stat-card:nth-child(4) .stat-value').innerText = data.overdue_books;
                     try {

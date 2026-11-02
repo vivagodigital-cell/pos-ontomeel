@@ -181,7 +181,7 @@
             <div class="stat-card">
                 <div class="stat-icon icon-blue"><i class="fa-solid fa-coins"></i></div>
                 <span class="stat-title">Total Revenue</span>
-                <div class="stat-value" id="valTotalSales">৳0</div>
+                <div class="stat-value" id="valTotalSales">BDT 0</div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon icon-mint"><i class="fa-solid fa-book-reader"></i></div>
@@ -268,7 +268,7 @@
 
                 if (sumData.success) {
                     reportData.summary = sumData.summary;
-                    document.getElementById('valTotalSales').innerText = '৳' + sumData.summary.total_sales;
+                    document.getElementById('valTotalSales').innerText = 'BDT ' + sumData.summary.total_sales;
                     document.getElementById('valTotalBorrows').innerText = sumData.summary.total_borrows;
                     document.getElementById('valTotalMembers').innerText = sumData.summary.total_members;
                     document.getElementById('valActiveBorrows').innerText = sumData.summary.active_borrows;
@@ -298,7 +298,7 @@
                 data: {
                     labels: data.map(d => d.date),
                     datasets: [{
-                        label: 'Daily Sales (৳)',
+                        label: 'Daily Sales (BDT)',
                         data: data.map(d => d.amount),
                         borderColor: '#2563eb',
                         backgroundColor: 'rgba(37, 99, 235, 0.1)',
@@ -402,7 +402,7 @@
                 
                 if (fullData.success) {
                     const fd = fullData.data;
-                    context += `- All-time Totals: Sales ৳${fd.totals.total_sales_amount}, Orders ${fd.totals.total_orders_count}, Members ${fd.totals.total_members}, Books ${fd.totals.total_books}, Active Borrows ${fd.totals.total_active_borrows}\n`;
+                    context += `- All-time Totals: Sales BDT ${fd.totals.total_sales_amount}, Orders ${fd.totals.total_orders_count}, Members ${fd.totals.total_members}, Books ${fd.totals.total_books}, Active Borrows ${fd.totals.total_active_borrows}\n`;
                     context += `- Monthly Sales Trend: ${JSON.stringify(fd.monthly_performance)}\n`;
                     context += `- Top Performing Books: ${JSON.stringify(fd.top_performing_books)}\n`;
                     context += `- Membership Plans Distribution: ${JSON.stringify(fd.membership_stats)}\n`;

@@ -612,7 +612,7 @@
             </div>
             <div class="stat-card" style="padding: 1.25rem;">
                 <div class="stat-title">Total Funds</div>
-                <div class="stat-value" id="statTotalFunds" style="font-size: 1.5rem;">৳0</div>
+                <div class="stat-value" id="statTotalFunds" style="font-size: 1.5rem;">BDT 0</div>
             </div>
             <div class="stat-card" style="padding: 1.25rem;">
                 <div class="stat-title">Active Plans</div>
@@ -702,7 +702,7 @@
                     </div>
                     <div style="text-align: right;">
                         <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Current Wallet Balance</div>
-                        <div style="font-size: 1.35rem; font-weight: 800; color: #16a34a; margin-top: 2px;" id="detailHeaderBalance">৳0.00</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #16a34a; margin-top: 2px;" id="detailHeaderBalance">BDT 0.00</div>
                         <button type="button" class="btn-fund" onclick="openFundModalForCurrentDetail()" style="margin-top: 6px; padding: 4px 10px; font-size: 0.7rem;">
                             <i class="fa-solid fa-plus"></i> Top Up Wallet
                         </button>
@@ -793,7 +793,7 @@
                         </div>
                         <div class="mini-stat-card">
                             <div class="mini-stat-label">Total Spend (Orders)</div>
-                            <div class="mini-stat-val" id="miniStatTotalSpend" style="color: #16a34a;">৳0.00</div>
+                            <div class="mini-stat-val" id="miniStatTotalSpend" style="color: #16a34a;">BDT 0.00</div>
                         </div>
                     </div>
 
@@ -956,7 +956,7 @@
                 </div>
 
                 <div class="input-group">
-                    <label class="input-label">Amount (৳)</label>
+                    <label class="input-label">Amount (BDT)</label>
                     <input type="number" id="fundAmount" class="checkout-input" placeholder="0.00" step="any" min="1">
                 </div>
 
@@ -1148,7 +1148,7 @@
                     <td>
                         <span class="plan-badge ${planClass}">${escapeHtml(plan)}</span>
                     </td>
-                    <td><span class="balance-text">৳${balance}</span></td>
+                    <td><span class="balance-text">BDT ${balance}</span></td>
                     <td>
                         <span class="status-badge ${isActive ? 'status-active' : 'status-inactive'}">
                             <i class="fa-solid ${isActive ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${isActive ? 'Active' : 'Inactive'}
@@ -1219,7 +1219,7 @@
             document.getElementById('detailHeaderName').innerText = m.full_name || 'Member Details';
             document.getElementById('detailHeaderId').innerText = m.membership_id || '';
             document.getElementById('detailAvatarLetter').innerText = (m.full_name ? m.full_name.charAt(0) : 'M').toUpperCase();
-            document.getElementById('detailHeaderBalance').innerText = '৳' + parseFloat(m.acc_balance || 0).toFixed(2);
+            document.getElementById('detailHeaderBalance').innerText = 'BDT ' + parseFloat(m.acc_balance || 0).toFixed(2);
 
             const isActive = parseInt(m.is_active) === 1;
             const statusBadge = document.getElementById('detailHeaderStatus');
@@ -1239,7 +1239,7 @@
                 document.getElementById('miniStatTotalBorrows').innerText = data.borrow_stats.total_borrows || 0;
             }
             if (data.order_stats) {
-                document.getElementById('miniStatTotalSpend').innerText = '৳' + parseFloat(data.order_stats.total_spent || 0).toFixed(2);
+                document.getElementById('miniStatTotalSpend').innerText = 'BDT ' + parseFloat(data.order_stats.total_spent || 0).toFixed(2);
             }
 
             // Borrows Table
@@ -1271,7 +1271,7 @@
                     <tr>
                         <td><code style="font-weight:700; color:var(--primary-blue);">${escapeHtml(o.invoice_no)}</code></td>
                         <td>${new Date(o.created_at).toLocaleDateString()}</td>
-                        <td style="font-weight:700;">৳${parseFloat(o.total_amount).toFixed(2)}</td>
+                        <td style="font-weight:700;">BDT ${parseFloat(o.total_amount).toFixed(2)}</td>
                         <td>
                             <span class="status-badge ${o.payment_status === 'Paid' ? 'status-active' : 'status-inactive'}">
                                 ${escapeHtml(o.payment_status)}
@@ -1292,7 +1292,7 @@
                         <tr>
                             <td><span class="plan-badge ${isCredit ? 'plan-general' : 'plan-none'}">${escapeHtml(t.type)}</span></td>
                             <td style="font-weight:800; color:${isCredit ? '#16a34a' : '#ef4444'};">
-                                ${isCredit ? '+' : '-'}৳${parseFloat(t.amount).toFixed(2)}
+                                ${isCredit ? '+' : '-'}BDT ${parseFloat(t.amount).toFixed(2)}
                             </td>
                             <td>${escapeHtml(t.description || 'N/A')}</td>
                             <td style="font-size:0.75rem; color:var(--text-muted);">${new Date(t.created_at).toLocaleDateString()}</td>
@@ -1469,7 +1469,7 @@
                                     <div style="font-weight:700; font-size:0.85rem;">${escapeHtml(m.full_name)}</div>
                                     <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(m.membership_id)} • ${escapeHtml(m.phone)}</div>
                                 </div>
-                                <div style="font-weight:700; color:#16a34a; font-size:0.85rem;">৳${parseFloat(m.acc_balance).toFixed(2)}</div>
+                                <div style="font-weight:700; color:#16a34a; font-size:0.85rem;">BDT ${parseFloat(m.acc_balance).toFixed(2)}</div>
                             </div>
                         `).join('');
                         results.style.display = 'block';
@@ -1499,7 +1499,7 @@
             document.getElementById('fundMemberSelector').style.display = 'none';
             document.getElementById('selectedFundMember').style.display = 'block';
             document.getElementById('fundName').innerText = member.full_name;
-            document.getElementById('fundId').innerText = `${member.membership_id} • Balance: ৳${parseFloat(member.acc_balance).toFixed(2)}`;
+            document.getElementById('fundId').innerText = `${member.membership_id} • Balance: BDT ${parseFloat(member.acc_balance).toFixed(2)}`;
             document.getElementById('fundSearchResults').style.display = 'none';
             document.getElementById('fundAmount').focus();
         }
@@ -1574,13 +1574,13 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast(`৳${amount.toFixed(2)} added to ${selectedFundMember.full_name}'s account!`, 'success');
+                    showToast(`BDT ${amount.toFixed(2)} added to ${selectedFundMember.full_name}'s account!`, 'success');
                     closeModals();
 
                     // Update current detail modal if open
                     if (currentDetailMember && parseInt(currentDetailMember.id) === parseInt(selectedFundMember.id)) {
                         currentDetailMember.acc_balance = (parseFloat(currentDetailMember.acc_balance) + amount).toFixed(2);
-                        document.getElementById('detailHeaderBalance').innerText = '৳' + currentDetailMember.acc_balance;
+                        document.getElementById('detailHeaderBalance').innerText = 'BDT ' + currentDetailMember.acc_balance;
                     }
 
                     invalidateMemberCache();
@@ -1637,7 +1637,7 @@
                 if (data.success) {
                     document.getElementById('statTotalMembers').innerText = data.stats.total;
                     document.getElementById('statActiveMembers').innerText = data.stats.active || data.stats.total;
-                    document.getElementById('statTotalFunds').innerText = '৳' + data.stats.total_balance;
+                    document.getElementById('statTotalFunds').innerText = 'BDT ' + data.stats.total_balance;
 
                     const activePlans = data.stats.plans.reduce((acc, p) => p.membership_plan !== 'None' ? acc + parseInt(p.count) : acc, 0);
                     document.getElementById('statActivePlans').innerText = activePlans;

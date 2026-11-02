@@ -749,8 +749,8 @@ renderUserUI(true);
                 </div>
                 <div class="stat-info">
                     <h3>Estimated Cost</h3>
-                    <p class="stat-value" id="statEstimatedCost" style="color: #e11d48;">৳0.00</p>
-                    <span style="font-size: 0.75rem; color: #64748b;" id="statRateFormula">@ ৳0.35 / SMS</span>
+                    <p class="stat-value" id="statEstimatedCost" style="color: #e11d48;">BDT 0.00</p>
+                    <span style="font-size: 0.75rem; color: #64748b;" id="statRateFormula">@ BDT 0.35 / SMS</span>
                 </div>
             </div>
 
@@ -938,8 +938,8 @@ renderUserUI(true);
                             Gateway Rate:
                         </label>
                         <select id="smsRateType" class="cost-rate-selector" onchange="onRateTypeChange()">
-                            <option value="0.35">Non-Masking (~৳0.35 / SMS)</option>
-                            <option value="0.50">Masking (~৳0.50 / SMS)</option>
+                            <option value="0.35">Non-Masking (~BDT 0.35 / SMS)</option>
+                            <option value="0.50">Masking (~BDT 0.50 / SMS)</option>
                             <option value="custom">Custom Rate...</option>
                         </select>
                         <input type="number" step="0.01" id="customSmsRate" class="form-control" style="width: 80px; padding: 0.3rem 0.5rem; font-size: 0.8rem; display: none;" value="0.35" oninput="updateSMSCounters()">
@@ -960,11 +960,11 @@ renderUserUI(true);
                         </div>
                         <div class="cost-breakdown-item">
                             <span>Unit Rate:</span>
-                            <strong id="calcUnitRate">৳0.35</strong>
+                            <strong id="calcUnitRate">BDT 0.35</strong>
                         </div>
                         <div class="cost-breakdown-total">
                             <span>Estimated Total Cost:</span>
-                            <span id="calcTotalCost">৳0.00 BDT</span>
+                            <span id="calcTotalCost">BDT 0.00</span>
                         </div>
                     </div>
                 </div>
@@ -983,7 +983,7 @@ renderUserUI(true);
                 <!-- Broadcast CTA -->
                 <div style="display: flex; flex-direction: column; gap: 0.75rem;">
                     <button class="btn btn-primary" style="padding: 0.95rem; font-size: 0.95rem; width: 100%;" onclick="confirmBroadcast()">
-                        <i class="fa-solid fa-paper-plane"></i> Broadcast to <span id="btnSelectedCount">0</span> Buyers (<span id="btnEstimatedCost">৳0.00</span>)
+                        <i class="fa-solid fa-paper-plane"></i> Broadcast to <span id="btnSelectedCount">0</span> Buyers (<span id="btnEstimatedCost">BDT 0.00</span>)
                     </button>
                     <button class="btn btn-outline" style="width: 100%;" onclick="openTestModal()">
                         <i class="fa-solid fa-vial"></i> Send Single Test SMS
@@ -1040,9 +1040,9 @@ renderUserUI(true);
 
                 <!-- Cost & Details Badge -->
                 <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1rem; margin-top: 0.85rem; font-size: 0.82rem; display: flex; justify-content: space-between;">
-                    <span>Campaign Cost: <strong id="modalCostBadge" style="color: #e11d48;">৳0.00</strong></span>
+                    <span>Campaign Cost: <strong id="modalCostBadge" style="color: #e11d48;">BDT 0.00</strong></span>
                     <span>SMS Units: <strong id="modalUnitsBadge">0</strong></span>
-                    <span>Rate: <strong id="modalRateBadge">৳0.35/SMS</strong></span>
+                    <span>Rate: <strong id="modalRateBadge">BDT 0.35/SMS</strong></span>
                 </div>
 
                 <div class="progress-container">
@@ -1115,7 +1115,7 @@ renderUserUI(true);
                 const data = await res.json();
                 if (data.success && data.balance !== undefined) {
                     currentSmsBalance = parseFloat(data.balance);
-                    document.getElementById('statSMSBalance').innerText = '৳' + currentSmsBalance.toFixed(2);
+                    document.getElementById('statSMSBalance').innerText = 'BDT ' + currentSmsBalance.toFixed(2);
                 } else {
                     document.getElementById('statSMSBalance').innerText = 'Active';
                 }
@@ -1473,29 +1473,29 @@ renderUserUI(true);
             const totalCost = totalDispatches * rate;
 
             document.getElementById('statTotalDispatches').innerText = `${totalDispatches} total SMS units`;
-            document.getElementById('statEstimatedCost').innerText = '৳' + totalCost.toFixed(2);
-            document.getElementById('statRateFormula').innerText = `@ ৳${rate.toFixed(2)} / SMS`;
+            document.getElementById('statEstimatedCost').innerText = 'BDT ' + totalCost.toFixed(2);
+            document.getElementById('statRateFormula').innerText = `@ BDT ${rate.toFixed(2)} / SMS`;
 
             // Breakdown box
             document.getElementById('calcReceivers').innerText = selectedCount;
             document.getElementById('calcParts').innerText = `${parts} (${unicode ? 'Unicode' : 'GSM'})`;
             document.getElementById('calcTotalUnits').innerText = totalDispatches;
-            document.getElementById('calcUnitRate').innerText = '৳' + rate.toFixed(2);
-            document.getElementById('calcTotalCost').innerText = '৳' + totalCost.toFixed(2) + ' BDT';
+            document.getElementById('calcUnitRate').innerText = 'BDT ' + rate.toFixed(2);
+            document.getElementById('calcTotalCost').innerText = 'BDT ' + totalCost.toFixed(2);
 
-            document.getElementById('btnEstimatedCost').innerText = '৳' + totalCost.toFixed(2);
+            document.getElementById('btnEstimatedCost').innerText = 'BDT ' + totalCost.toFixed(2);
 
             // Check Balance Sufficiency
             const badge = document.getElementById('balanceSufficiencyBadge');
             if (currentSmsBalance !== null) {
                 if (currentSmsBalance >= totalCost) {
                     const remaining = (currentSmsBalance - totalCost).toFixed(2);
-                    badge.innerText = `Sufficient (৳${remaining} left)`;
+                    badge.innerText = `Sufficient (BDT ${remaining} left)`;
                     badge.style.background = '#dcfce7';
                     badge.style.color = '#15803d';
                 } else {
                     const deficit = (totalCost - currentSmsBalance).toFixed(2);
-                    badge.innerText = `Low Balance (Short ৳${deficit})`;
+                    badge.innerText = `Low Balance (Short BDT ${deficit})`;
                     badge.style.background = '#fee2e2';
                     badge.style.color = '#dc2626';
                 }
@@ -1638,7 +1638,7 @@ renderUserUI(true);
 • Target Buyers: ${selectedList.length}
 • SMS Parts: ${parts} (${unicode ? 'Unicode/Bengali' : 'GSM English'})
 • Total SMS Dispatches: ${totalDispatches}
-• Estimated Cost: ৳${totalCost.toFixed(2)} BDT (@ ৳${rate.toFixed(2)}/SMS)
+• Estimated Cost: BDT ${totalCost.toFixed(2)} (@ BDT ${rate.toFixed(2)}/SMS)
 
 Do you want to proceed with broadcasting?`;
 
@@ -1652,13 +1652,13 @@ Do you want to proceed with broadcasting?`;
             const logBox = document.getElementById('broadcastLog');
             const btnClose = document.getElementById('btnCloseBroadcast');
 
-            document.getElementById('modalCostBadge').innerText = '৳' + totalCost.toFixed(2);
+            document.getElementById('modalCostBadge').innerText = 'BDT ' + totalCost.toFixed(2);
             document.getElementById('modalUnitsBadge').innerText = totalDispatches;
-            document.getElementById('modalRateBadge').innerText = '৳' + rate.toFixed(2) + '/SMS';
+            document.getElementById('modalRateBadge').innerText = 'BDT ' + rate.toFixed(2) + '/SMS';
 
             modal.classList.add('active');
             pBar.style.width = '0%';
-            logBox.innerHTML = `[${new Date().toLocaleTimeString()}] Starting SMS broadcast to ${selectedList.length} buyers (Est. Cost: ৳${totalCost.toFixed(2)})...<br>`;
+            logBox.innerHTML = `[${new Date().toLocaleTimeString()}] Starting SMS broadcast to ${selectedList.length} buyers (Est. Cost: BDT ${totalCost.toFixed(2)})...<br>`;
             document.getElementById('broadcastTotalCount').innerText = selectedList.length;
             document.getElementById('broadcastSuccessCount').innerText = '0';
             document.getElementById('broadcastFailedCount').innerText = '0';

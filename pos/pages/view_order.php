@@ -255,10 +255,10 @@ $customerContact = $order['member_phone'] ?: ($order['guest_phone'] ?: 'No conta
                     <div class="item-row">
                         <div class="item-info">
                             <h4><?php echo htmlspecialchars($item['item_title']); ?></h4>
-                            <p><?php echo (int)$item['quantity']; ?> x ৳<?php echo number_format($item['unit_price'], 2); ?></p>
+                            <p><?php echo (int)$item['quantity']; ?> x BDT <?php echo number_format($item['unit_price'], 2); ?></p>
                         </div>
                         <div class="item-price">
-                            ৳<?php echo number_format($item['total_price'], 2); ?>
+                            BDT <?php echo number_format($item['total_price'], 2); ?>
                         </div>
                     </div>
                     <?php endforeach; ?>
@@ -267,15 +267,15 @@ $customerContact = $order['member_phone'] ?: ($order['guest_phone'] ?: 'No conta
                 <div class="summary-card">
                     <div class="summary-row">
                         <span>Subtotal</span>
-                        <span>৳<?php echo number_format($order['subtotal'], 2); ?></span>
+                        <span>BDT <?php echo number_format($order['subtotal'], 2); ?></span>
                     </div>
                     <div class="summary-row">
                         <span>Discount</span>
-                        <span style="color: var(--success);">-৳<?php echo number_format($order['discount'], 2); ?></span>
+                        <span style="color: var(--success);">-BDT <?php echo number_format($order['discount'], 2); ?></span>
                     </div>
                     <div class="summary-row total-row">
                         <span>Total Paid</span>
-                        <span>৳<?php echo number_format($order['total_amount'], 2); ?></span>
+                        <span>BDT <?php echo number_format($order['total_amount'], 2); ?></span>
                     </div>
                 </div>
                 

@@ -893,7 +893,7 @@ renderUserUI(true); ?>
                             </div>
                         </td>
                         <td><span class="order-type-badge">${o.order_type || 'Sale'}</span></td>
-                        <td style="font-weight: 900; color: var(--text-main);">৳${parseFloat(o.total_amount).toFixed(2)}</td>
+                        <td style="font-weight: 900; color: var(--text-main);">BDT ${parseFloat(o.total_amount).toFixed(2)}</td>
                         <td><span class="status-badge ${statusClass}">${icon} ${rawStatus}</span></td>
                         <td style="font-weight: 600; font-size: 0.8rem; color: var(--text-muted);">${o.payment_method}</td>
                     </tr>
@@ -917,9 +917,9 @@ renderUserUI(true); ?>
                     document.getElementById('drawerCustomerContact').innerText = order.member_phone || order.guest_phone || 'No Contact Info';
                     document.getElementById('drawerStaffName').innerText = order.staff_name || 'Admin';
 
-                    document.getElementById('summarySubtotal').innerText = '৳' + parseFloat(order.subtotal || order.total_amount).toFixed(2);
-                    document.getElementById('summaryDiscount').innerText = '-৳' + parseFloat(order.discount || 0).toFixed(2);
-                    document.getElementById('summaryTotal').innerText = '৳' + parseFloat(order.total_amount).toFixed(2);
+                    document.getElementById('summarySubtotal').innerText = 'BDT ' + parseFloat(order.subtotal || order.total_amount).toFixed(2);
+                    document.getElementById('summaryDiscount').innerText = '-BDT ' + parseFloat(order.discount || 0).toFixed(2);
+                    document.getElementById('summaryTotal').innerText = 'BDT ' + parseFloat(order.total_amount).toFixed(2);
 
                     const statusIcons = {
                         'paid': '<i class="fa-solid fa-circle-check"></i>',
@@ -937,9 +937,9 @@ renderUserUI(true); ?>
                         <div class="order-item-card">
                             <div class="item-meta">
                                 <h4>${i.book_title}</h4>
-                                <p>${i.quantity} x ৳${parseFloat(i.unit_price).toFixed(2)}</p>
+                                <p>${i.quantity} x BDT ${parseFloat(i.unit_price).toFixed(2)}</p>
                             </div>
-                            <div style="font-weight: 800;">৳${parseFloat(i.total_price).toFixed(2)}</div>
+                            <div style="font-weight: 800;">BDT ${parseFloat(i.total_price).toFixed(2)}</div>
                         </div>
                     `).join('');
 
@@ -1168,7 +1168,7 @@ renderUserUI(true); ?>
                 <tr>
                     <td>${i.book_title}</td>
                     <td>${i.quantity}</td>
-                    <td style="text-align: right;">৳${parseFloat(i.total_price).toFixed(2)}</td>
+                    <td style="text-align: right;">BDT ${parseFloat(i.total_price).toFixed(2)}</td>
                 </tr>
             `).join('');
 
@@ -1208,9 +1208,9 @@ renderUserUI(true); ?>
                     </table>
                     
                     <div class="receipt-totals" style="border-top: 2px solid #000;">
-                        <div class="receipt-row"><span>Subtotal:</span> <span>৳${parseFloat(order.subtotal || order.total_amount).toFixed(2)}</span></div>
-                        <div class="receipt-row"><span>Discount:</span> <span>৳${parseFloat(order.discount || 0).toFixed(2)}</span></div>
-                        <div class="receipt-row total-bold"><span>Total:</span> <span>৳${parseFloat(order.total_amount).toFixed(2)}</span></div>
+                        <div class="receipt-row"><span>Subtotal:</span> <span>BDT ${parseFloat(order.subtotal || order.total_amount).toFixed(2)}</span></div>
+                        <div class="receipt-row"><span>Discount:</span> <span>BDT ${parseFloat(order.discount || 0).toFixed(2)}</span></div>
+                        <div class="receipt-row total-bold"><span>Total:</span> <span>BDT ${parseFloat(order.total_amount).toFixed(2)}</span></div>
                     </div>
 
                     <div class="in-words">
@@ -1229,7 +1229,7 @@ renderUserUI(true); ?>
 
                     <div style="margin-top: 15px; text-align: center; opacity: 0.8;">
                         <p style="margin: 0; font-size: 11px; font-weight: 800;">Thank You for Shopping!</p>
-                        <p style="margin: 0; font-size: 9px;">Software by VivaGo Digital</p>
+                        <p style="margin: 0; font-size: 9px;">Software by VIVAGO TECHNOLOGIES</p>
                     </div>
                 </div>
             `;

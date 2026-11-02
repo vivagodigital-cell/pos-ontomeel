@@ -83,9 +83,9 @@ No system is complete without analytics. The Reports page transforms your raw da
 
 ## License & Copyright
 
-**© 2026 VIVAGO DIGITAL. All rights reserved.**
+**© 2026 VIVAGO TECHNOLOGIES. All rights reserved.**
 
-This project is a bespoke client application developed specifically for **Ontomeel** by **VIVAGO DIGITAL**.
+This project is a bespoke client application developed specifically for **Ontomeel** by **VIVAGO TECHNOLOGIES**.
 
 The source code in this repository is provided strictly for **education and research** purposes.
 
@@ -94,4 +94,4 @@ Under this protective license, you are **NOT permitted** to:
 2. Directly copy, modify, or distribute the code, whether in whole or in part.
 3. Use the code for commercial or personal projects.
 
-Any unauthorized commercial use, reproduction, or distribution of this software is strictly prohibited. For inquiries regarding usage rights or commercial applications, please refer to VIVAGO DIGITAL.
+Any unauthorized commercial use, reproduction, or distribution of this software is strictly prohibited. For inquiries regarding usage rights or commercial applications, please refer to VIVAGO TECHNOLOGIES.
