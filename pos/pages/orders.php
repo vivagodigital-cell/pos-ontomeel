@@ -50,11 +50,11 @@ renderUserUI(true); ?>
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2.5rem;
+            margin-bottom: 1.25rem;
         }
 
         .page-title h1 {
-            font-size: 2.25rem;
+            font-size: 1.75rem;
             font-weight: 900;
             letter-spacing: -0.025em;
             margin: 0;
@@ -62,21 +62,97 @@ renderUserUI(true); ?>
 
         .page-title p {
             color: var(--text-muted);
-            margin-top: 0.5rem;
+            margin-top: 0.25rem;
+            font-size: 0.85rem;
             font-weight: 500;
+        }
+
+        /* Optimized Compact KPI Grid */
+        .orders-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 1.25rem;
+        }
+
+        .orders-kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 0.85rem 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: all 0.2s ease;
+        }
+
+        .orders-kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            border-color: var(--primary-light);
+        }
+
+        .orders-kpi-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .orders-kpi-body {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .orders-kpi-title {
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .orders-kpi-value {
+            color: var(--text-header);
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .orders-kpi-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* Filter Section */
         .filter-section {
             background: var(--card-bg);
-            padding: 1.5rem;
-            border-radius: 20px;
+            padding: 1rem 1.25rem;
+            border-radius: 16px;
             border: 1px solid var(--border);
             box-shadow: var(--shadow-sm);
-            margin-bottom: 2rem;
+            margin-bottom: 1.25rem;
             display: flex;
             flex-wrap: wrap;
-            gap: 1.25rem;
+            gap: 1rem;
             align-items: flex-end;
             width: 100%;
         }
@@ -84,13 +160,13 @@ renderUserUI(true); ?>
         .filter-group {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 0.35rem;
             flex: 1;
-            min-width: 180px;
+            min-width: 160px;
         }
 
         .filter-group label {
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
@@ -100,13 +176,14 @@ renderUserUI(true); ?>
         .input-control {
             background: #f1f5f9;
             border: 1px solid transparent;
-            padding: 0.75rem 1rem;
-            border-radius: 12px;
-            font-size: 0.9rem;
+            padding: 0.55rem 0.85rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
             font-weight: 600;
             color: var(--text-main);
             transition: all 0.2s;
             width: 100%;
+            height: 38px;
         }
 
         .input-control:focus {
@@ -120,15 +197,16 @@ renderUserUI(true); ?>
             background: var(--primary);
             color: white;
             border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 12px;
+            padding: 0.55rem 1.25rem;
+            border-radius: 10px;
             font-weight: 700;
+            font-size: 0.85rem;
             cursor: pointer;
             transition: all 0.2s;
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            height: 45px;
+            height: 38px;
         }
 
         .btn-filter:hover {
@@ -139,11 +217,11 @@ renderUserUI(true); ?>
         /* Table Design */
         .order-table-container {
             background: var(--card-bg);
-            border-radius: 24px;
+            border-radius: 18px;
             border: 1px solid var(--border);
-            box-shadow: var(--shadow-md);
+            box-shadow: var(--shadow-sm);
             overflow-y: auto;
-            max-height: calc(100vh - 380px);
+            max-height: calc(100vh - 330px);
             /* Responsive height for better scroll view */
             position: relative;
         }
@@ -624,6 +702,111 @@ renderUserUI(true); ?>
                 transform: translate(-50%, -20px);
             }
         }
+        /* Date Presets Bar */
+        .date-presets-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-date-preset {
+            background: #fff;
+            border: 1px solid var(--border);
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-date-preset:hover {
+            background: #f8fafc;
+            color: var(--primary);
+            border-color: var(--primary-light);
+        }
+
+        .btn-date-preset.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.25);
+        }
+
+        /* Order / Book Tab Switcher */
+        .orders-tab-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 14px;
+            width: fit-content;
+        }
+
+        .order-tab-btn {
+            background: transparent;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .order-tab-btn.active {
+            background: white;
+            color: var(--text-main);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .tab-badge {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 800;
+        }
+
+        .order-tab-btn.active .tab-badge {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Book Sales Breakdown Table Styles */
+        .badge-item-type {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        .type-book { background: #eff6ff; color: #2563eb; }
+        .type-inventory { background: #f0fdf4; color: #16a34a; }
+
+        .sold-qty-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            background: #eff6ff;
+            color: #2563eb;
+        }
     </style>
 </head>
 
@@ -633,10 +816,13 @@ renderUserUI(true); ?>
     <div class="main-wrapper">
         <header>
             <div class="page-title">
-                <h1>Orders <span style="color: var(--primary);">History</span></h1>
-                <p>Manage, filter, and track all sales transactions</p>
+                <h1>Orders <span style="color: var(--primary);">History & Sales</span></h1>
+                <p>Manage, filter, and track all sales transactions & book-wise performance</p>
             </div>
-            <div class="header-tools">
+            <div class="header-tools" style="display: flex; align-items: center; gap: 12px;">
+                <div id="salesPeriodBadge" style="background: white; padding: 10px 18px; border-radius: 14px; border: 1px solid var(--border); font-size: 0.85rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-calendar-day"></i> <span id="periodBadgeText">Today's Sales</span>
+                </div>
                 <div class="user-profile"
                     style="background: white; padding: 10px 20px; border-radius: 15px; border: 1px solid var(--border); display: flex; align-items: center; gap: 12px; height: 50px;">
                     <div style="text-align: right;">
@@ -650,7 +836,76 @@ renderUserUI(true); ?>
             </div>
         </header>
 
+        <!-- KPI Sales Summary Grid (Compact Optimized) -->
+        <div class="orders-kpi-grid">
+            <div class="orders-kpi-card">
+                <div class="orders-kpi-icon icon-blue">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <div class="orders-kpi-body">
+                    <span class="orders-kpi-title">Total Sales (মোট বিক্রি)</span>
+                    <div class="orders-kpi-value" id="kpiTotalSales" style="color: var(--primary);">BDT 0.00</div>
+                    <span class="orders-kpi-sub" id="kpiSalesSubtitle">Paid Orders Revenue</span>
+                </div>
+            </div>
+            <div class="orders-kpi-card">
+                <div class="orders-kpi-icon icon-mint">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div class="orders-kpi-body">
+                    <span class="orders-kpi-title">Items Sold (বই বিক্রির পরিমাণ)</span>
+                    <div class="orders-kpi-value" id="kpiTotalQty" style="color: #10b981;">0 Units</div>
+                    <span class="orders-kpi-sub" id="kpiQtySubtitle">Books & products sold</span>
+                </div>
+            </div>
+            <div class="orders-kpi-card">
+                <div class="orders-kpi-icon icon-yellow">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <div class="orders-kpi-body">
+                    <span class="orders-kpi-title">Total Orders (মোট অর্ডার)</span>
+                    <div class="orders-kpi-value" id="kpiTotalOrders">0</div>
+                    <span class="orders-kpi-sub" id="kpiOrdersSubtitle">Completed transactions</span>
+                </div>
+            </div>
+            <div class="orders-kpi-card">
+                <div class="orders-kpi-icon icon-pink">
+                    <i class="fa-solid fa-tags"></i>
+                </div>
+                <div class="orders-kpi-body">
+                    <span class="orders-kpi-title">Total Discount (মোট ছাড়)</span>
+                    <div class="orders-kpi-value" id="kpiTotalDiscount" style="color: #e11d48;">BDT 0.00</div>
+                    <span class="orders-kpi-sub">Discounts applied</span>
+                </div>
+            </div>
+        </div>
+
         <div class="filter-section">
+            <!-- Quick Date Filter Presets -->
+            <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px dashed var(--border);">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;"><i class="fa-solid fa-calendar-days" style="margin-right: 4px;"></i> Date Filter:</span>
+                    <div class="date-presets-bar">
+                        <button type="button" class="btn-date-preset active" data-preset="today" onclick="selectDatePreset('today')">
+                            <i class="fa-solid fa-calendar-day"></i> Today
+                        </button>
+                        <button type="button" class="btn-date-preset" data-preset="yesterday" onclick="selectDatePreset('yesterday')">
+                            Yesterday
+                        </button>
+                        <button type="button" class="btn-date-preset" data-preset="last7" onclick="selectDatePreset('last7')">
+                            Last 7 Days
+                        </button>
+                        <button type="button" class="btn-date-preset" data-preset="thisMonth" onclick="selectDatePreset('thisMonth')">
+                            This Month
+                        </button>
+                        <button type="button" class="btn-date-preset" data-preset="all" onclick="selectDatePreset('all')">
+                            All Time
+                        </button>
+                    </div>
+                </div>
+                <div id="activeDateRangeLabel" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);"></div>
+            </div>
+
             <div class="filter-group">
                 <label>Search Orders</label>
                 <input type="text" id="searchInput" class="input-control" placeholder="Invoice, Name or Phone...">
@@ -667,21 +922,41 @@ renderUserUI(true); ?>
             </div>
             <div class="filter-group">
                 <label>Date From</label>
-                <input type="date" id="dateStart" class="input-control">
+                <input type="date" id="dateStart" class="input-control" onchange="onCustomDateChange()">
             </div>
             <div class="filter-group">
                 <label>Date To</label>
-                <input type="date" id="dateEnd" class="input-control">
+                <input type="date" id="dateEnd" class="input-control" onchange="onCustomDateChange()">
             </div>
             <button class="btn-filter" onclick="applyFilters()">
-                <i class="fa-solid fa-magnifying-glass"></i> Search
+                <i class="fa-solid fa-magnifying-glass"></i> Filter
             </button>
-            <button class="btn-filter" style="background: #f1f5f9; color: var(--text-muted);" onclick="resetFilters()">
+            <button class="btn-filter" style="background: #f1f5f9; color: var(--text-muted);" onclick="resetFilters()" title="Reset Filters">
                 <i class="fa-solid fa-rotate"></i>
             </button>
         </div>
 
-        <div class="order-table-container">
+        <!-- View Switcher Tabs -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 1.25rem;">
+            <div class="orders-tab-bar">
+                <button class="order-tab-btn active" id="tabBtnOrders" onclick="switchTab('orders')">
+                    <i class="fa-solid fa-receipt"></i> All Orders (<span id="tabOrdersBadge">0</span>)
+                </button>
+                <button class="order-tab-btn" id="tabBtnBooks" onclick="switchTab('books')">
+                    <i class="fa-solid fa-book-open"></i> Book Sales Breakdown (<span id="tabBooksBadge">0</span>)
+                </button>
+            </div>
+
+            <div id="booksActions" style="display: none; align-items: center; gap: 10px;">
+                <input type="text" id="bookSearchInput" placeholder="Search sold books/items..." class="input-control" style="width: 220px; height: 40px; padding: 6px 12px; font-size: 0.85rem;" oninput="filterSoldBooks()">
+                <button onclick="printBookSalesReport()" class="btn-filter" style="height: 40px; padding: 0 16px; background: #0f172a; font-size: 0.85rem;">
+                    <i class="fa-solid fa-print"></i> Print Report
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 1: Orders Table Container -->
+        <div class="order-table-container" id="ordersTableContainer">
             <table>
                 <thead>
                     <tr>
@@ -696,6 +971,25 @@ renderUserUI(true); ?>
                     </tr>
                 </thead>
                 <tbody id="orderTableBody">
+                    <!-- Loaded via JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TAB 2: Book Sales Breakdown Container -->
+        <div class="order-table-container" id="bookSalesContainer" style="display: none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 6%">#</th>
+                        <th style="width: 38%">Book / Item Title</th>
+                        <th style="width: 14%; text-align: center;">Qty Sold (বিক্রি সংখ্যা)</th>
+                        <th style="width: 14%; text-align: right;">Unit Price (গড় মূল্য)</th>
+                        <th style="width: 14%; text-align: right;">Total Sales (মোট বিক্রি)</th>
+                        <th style="width: 14%; text-align: center;">Orders</th>
+                    </tr>
+                </thead>
+                <tbody id="bookSalesTableBody">
                     <!-- Loaded via JS -->
                 </tbody>
             </table>
@@ -788,8 +1082,23 @@ renderUserUI(true); ?>
 
     <script>
         let currentOrders = [];
+        let currentSummary = { total_sales: 0, total_orders: 0, paid_orders: 0, total_items_sold: 0, total_discount: 0 };
+        let currentBooksSold = [];
+        let filteredBooksSold = [];
+        let activePreset = 'today';
+        let activeTab = 'orders';
         let activeOrder = null;
         let ordersAbortController = null;
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
 
         async function fetchOrders() {
             if (ordersAbortController) ordersAbortController.abort();
@@ -800,28 +1109,12 @@ renderUserUI(true); ?>
             const dateStart = document.getElementById('dateStart').value;
             const dateEnd = document.getElementById('dateEnd').value;
 
-            const isDefaultQuery = !search && !status && !dateStart && !dateEnd;
-            const tbody = document.getElementById('orderTableBody');
+            const tbodyOrders = document.getElementById('orderTableBody');
+            const tbodyBooks = document.getElementById('bookSalesTableBody');
 
-            if (isDefaultQuery) {
-                const cached = sessionStorage.getItem('pos_orders_recent_cache');
-                if (cached && (!currentOrders || currentOrders.length === 0)) {
-                    try {
-                        const parsed = JSON.parse(cached);
-                        if (Array.isArray(parsed) && parsed.length > 0) {
-                            currentOrders = parsed;
-                            renderOrders();
-                        } else {
-                            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 3rem; color: var(--text-muted);"><i class="fa-solid fa-circle-notch fa-spin fa-2x" style="opacity: 0.5; margin-bottom: 0.5rem; display: block;"></i> Loading orders...</td></tr>';
-                        }
-                    } catch(e) {
-                        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 3rem; color: var(--text-muted);"><i class="fa-solid fa-circle-notch fa-spin fa-2x" style="opacity: 0.5; margin-bottom: 0.5rem; display: block;"></i> Loading orders...</td></tr>';
-                    }
-                } else if (!currentOrders || currentOrders.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 3rem; color: var(--text-muted);"><i class="fa-solid fa-circle-notch fa-spin fa-2x" style="opacity: 0.5; margin-bottom: 0.5rem; display: block;"></i> Loading orders...</td></tr>';
-                }
-            } else {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 3rem; color: var(--text-muted);"><i class="fa-solid fa-circle-notch fa-spin fa-2x" style="opacity: 0.5; margin-bottom: 0.5rem; display: block;"></i> Loading orders...</td></tr>';
+            tbodyOrders.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 3rem; color: var(--text-muted);"><i class="fa-solid fa-circle-notch fa-spin fa-2x" style="opacity: 0.5; margin-bottom: 0.5rem; display: block;"></i> Loading orders...</td></tr>';
+            if (tbodyBooks) {
+                tbodyBooks.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 3rem; color: var(--text-muted);"><i class="fa-solid fa-circle-notch fa-spin fa-2x" style="opacity: 0.5; margin-bottom: 0.5rem; display: block;"></i> Loading book sales...</td></tr>';
             }
 
             const url = `../../api/controllers/TerminalController.php?action=getOrders&search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}&dateStart=${encodeURIComponent(dateStart)}&dateEnd=${encodeURIComponent(dateEnd)}`;
@@ -830,26 +1123,139 @@ renderUserUI(true); ?>
                 const res = await fetch(url, { signal: ordersAbortController.signal });
                 const data = await res.json();
                 if (data.success) {
-                    currentOrders = data.orders;
+                    currentOrders = data.orders || [];
+                    currentSummary = data.summary || { total_sales: 0, total_orders: 0, paid_orders: 0, total_items_sold: 0, total_discount: 0 };
+                    currentBooksSold = data.books_sold || [];
+
+                    renderSummaryKPIs();
                     renderOrders();
-                    if (isDefaultQuery) {
-                        try {
-                            sessionStorage.setItem('pos_orders_recent_cache', JSON.stringify(data.orders));
-                        } catch(e) {}
-                    }
+                    renderBooksSold();
+                } else {
+                    throw new Error(data.error || 'Failed to load data');
                 }
             } catch (e) {
                 if (e.name !== 'AbortError') {
                     console.error("Order fetch error:", e);
-                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem; color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Failed to load orders.</td></tr>';
+                    tbodyOrders.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem; color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Failed to load orders.</td></tr>';
+                    if (tbodyBooks) tbodyBooks.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem; color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> Failed to load book sales.</td></tr>';
                 }
+            }
+        }
+
+        function renderSummaryKPIs() {
+            const totalSales = parseFloat(currentSummary.total_sales || 0);
+            const totalQty = parseInt(currentSummary.total_items_sold || 0);
+            const totalOrders = parseInt(currentSummary.total_orders || 0);
+            const paidOrders = parseInt(currentSummary.paid_orders || 0);
+            const totalDiscount = parseFloat(currentSummary.total_discount || 0);
+
+            document.getElementById('kpiTotalSales').innerText = 'BDT ' + totalSales.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('kpiTotalQty').innerText = totalQty.toLocaleString() + ' Units';
+            document.getElementById('kpiTotalOrders').innerText = `${paidOrders} Paid / ${totalOrders} Total`;
+            document.getElementById('kpiTotalDiscount').innerText = 'BDT ' + totalDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const tabOrdersBadge = document.getElementById('tabOrdersBadge');
+            const tabBooksBadge = document.getElementById('tabBooksBadge');
+            if (tabOrdersBadge) tabOrdersBadge.innerText = currentOrders.length;
+            if (tabBooksBadge) tabBooksBadge.innerText = currentBooksSold.length;
+
+            updateActiveDateLabel();
+        }
+
+        function renderBooksSold() {
+            const tbody = document.getElementById('bookSalesTableBody');
+            if (!tbody) return;
+
+            const query = (document.getElementById('bookSearchInput')?.value || '').toLowerCase().trim();
+            filteredBooksSold = currentBooksSold.filter(b => {
+                if (!query) return true;
+                return (b.title || '').toLowerCase().includes(query) ||
+                       (b.author || '').toLowerCase().includes(query) ||
+                       (b.isbn || '').toLowerCase().includes(query);
+            });
+
+            if (filteredBooksSold.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 4rem; color: var(--text-muted);"><i class="fa-solid fa-book-open fa-3x" style="opacity: 0.3; margin-bottom: 1rem; display: block;"></i> No sold items found for this period.</td></tr>';
+                return;
+            }
+
+            const totalPeriodSales = parseFloat(currentSummary.total_sales || 0);
+
+            tbody.innerHTML = filteredBooksSold.map((b, idx) => {
+                const isBook = (b.item_type || 'Book').toLowerCase() === 'book';
+                const typeBadge = isBook 
+                    ? '<span class="badge-item-type type-book"><i class="fa-solid fa-book" style="margin-right:3px;"></i> Book</span>' 
+                    : '<span class="badge-item-type type-inventory"><i class="fa-solid fa-box" style="margin-right:3px;"></i> Item</span>';
+
+                const rev = parseFloat(b.total_revenue || 0);
+                const percent = (totalPeriodSales > 0 && rev > 0) ? Math.min(100, (rev / totalPeriodSales) * 100).toFixed(1) : 0;
+
+                return `
+                    <tr>
+                        <td style="color: var(--text-muted); font-weight: 700; font-size: 0.85rem;">${idx + 1}</td>
+                        <td>
+                            <div style="font-weight: 800; color: var(--text-main); font-size: 0.95rem;">${escapeHtml(b.title)}</div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap;">
+                                ${typeBadge}
+                                ${b.author ? `<span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">by ${escapeHtml(b.author)}</span>` : ''}
+                                ${b.isbn ? `<span style="font-size: 0.75rem; color: #94a3b8; font-family: monospace;">SKU/ISBN: ${escapeHtml(b.isbn)}</span>` : ''}
+                            </div>
+                        </td>
+                        <td style="text-align: center;">
+                            <span class="sold-qty-badge">
+                                <i class="fa-solid fa-layer-group" style="margin-right: 5px; font-size: 0.75rem;"></i>
+                                ${b.total_qty} sold
+                            </span>
+                        </td>
+                        <td style="text-align: right; font-weight: 600; color: var(--text-muted);">
+                            BDT ${parseFloat(b.avg_price || 0).toFixed(2)}
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="font-weight: 900; color: var(--primary); font-size: 1rem;">BDT ${rev.toFixed(2)}</div>
+                            ${totalPeriodSales > 0 ? `<div style="font-size: 0.72rem; color: #10b981; font-weight: 700;">${percent}% of period sales</div>` : ''}
+                        </td>
+                        <td style="text-align: center;">
+                            <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); background: #f8fafc; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);">
+                                ${b.order_count} order${b.order_count > 1 ? 's' : ''}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterSoldBooks() {
+            renderBooksSold();
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const btnOrders = document.getElementById('tabBtnOrders');
+            const btnBooks = document.getElementById('tabBtnBooks');
+            const ordersView = document.getElementById('ordersTableContainer');
+            const booksView = document.getElementById('bookSalesContainer');
+            const booksActions = document.getElementById('booksActions');
+
+            if (tab === 'orders') {
+                btnOrders.classList.add('active');
+                btnBooks.classList.remove('active');
+                ordersView.style.display = 'block';
+                booksView.style.display = 'none';
+                if (booksActions) booksActions.style.display = 'none';
+            } else {
+                btnOrders.classList.remove('active');
+                btnBooks.classList.add('active');
+                ordersView.style.display = 'none';
+                booksView.style.display = 'block';
+                if (booksActions) booksActions.style.display = 'flex';
+                renderBooksSold();
             }
         }
 
         function renderOrders() {
             const tbody = document.getElementById('orderTableBody');
             if (currentOrders.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 4rem; color: var(--text-muted);"><i class="fa-solid fa-folder-open fa-3x" style="opacity: 0.3; margin-bottom: 1rem; display: block;"></i> No orders found matching filters.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 4rem; color: var(--text-muted);"><i class="fa-solid fa-folder-open fa-3x" style="opacity: 0.3; margin-bottom: 1rem; display: block;"></i> No orders found matching filters.</td></tr>';
                 return;
             }
 
@@ -1012,11 +1418,17 @@ renderUserUI(true); ?>
             fetchOrders();
         }
 
-        function setDefaultDates() {
-            const today = new Date();
-            const lastWeek = new Date();
-            lastWeek.setDate(today.getDate() - 7);
+        function selectDatePreset(preset, triggerFetch = true) {
+            activePreset = preset;
+            document.querySelectorAll('.btn-date-preset').forEach(btn => {
+                if (btn.getAttribute('data-preset') === preset) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
 
+            const today = new Date();
             const formatDate = (date) => {
                 const year = date.getFullYear();
                 const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -1024,15 +1436,155 @@ renderUserUI(true); ?>
                 return `${year}-${month}-${day}`;
             };
 
-            document.getElementById('dateEnd').value = formatDate(today);
-            document.getElementById('dateStart').value = formatDate(lastWeek);
+            const startInput = document.getElementById('dateStart');
+            const endInput = document.getElementById('dateEnd');
+
+            if (preset === 'today') {
+                const tStr = formatDate(today);
+                startInput.value = tStr;
+                endInput.value = tStr;
+            } else if (preset === 'yesterday') {
+                const y = new Date();
+                y.setDate(today.getDate() - 1);
+                const yStr = formatDate(y);
+                startInput.value = yStr;
+                endInput.value = yStr;
+            } else if (preset === 'last7') {
+                const d7 = new Date();
+                d7.setDate(today.getDate() - 6);
+                startInput.value = formatDate(d7);
+                endInput.value = formatDate(today);
+            } else if (preset === 'thisMonth') {
+                const mStart = new Date(today.getFullYear(), today.getMonth(), 1);
+                startInput.value = formatDate(mStart);
+                endInput.value = formatDate(today);
+            } else if (preset === 'all') {
+                startInput.value = '';
+                endInput.value = '';
+            }
+
+            updateActiveDateLabel();
+            if (triggerFetch) {
+                fetchOrders();
+            }
+        }
+
+        function onCustomDateChange() {
+            document.querySelectorAll('.btn-date-preset').forEach(b => b.classList.remove('active'));
+            activePreset = 'custom';
+            updateActiveDateLabel();
+            fetchOrders();
+        }
+
+        function updateActiveDateLabel() {
+            const s = document.getElementById('dateStart')?.value;
+            const e = document.getElementById('dateEnd')?.value;
+            const badgeText = document.getElementById('periodBadgeText');
+            const rangeLabel = document.getElementById('activeDateRangeLabel');
+            const subtitle = document.getElementById('kpiSalesSubtitle');
+
+            const today = new Date();
+            const formatDate = (date) => {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+            const todayStr = formatDate(today);
+
+            let label = '';
+            if (!s && !e) {
+                label = 'All Time';
+            } else if (s && e && s === e) {
+                if (s === todayStr) {
+                    label = `Today (${new Date(s + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })})`;
+                } else {
+                    label = `Daily: ${new Date(s + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+                }
+            } else if (s && e) {
+                const sFmt = new Date(s + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+                const eFmt = new Date(e + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+                label = `${sFmt} - ${eFmt}`;
+            } else if (s) {
+                label = `From ${s}`;
+            } else if (e) {
+                label = `Until ${e}`;
+            }
+
+            if (badgeText) badgeText.innerText = label;
+            if (rangeLabel) rangeLabel.innerText = `Filtering: ${label}`;
+            if (subtitle) subtitle.innerText = `Revenue (${label})`;
+        }
+
+        function setDefaultDates() {
+            selectDatePreset('today', false);
         }
 
         function resetFilters() {
             document.getElementById('searchInput').value = '';
             document.getElementById('statusFilter').value = '';
-            setDefaultDates();
-            fetchOrders();
+            const bSearch = document.getElementById('bookSearchInput');
+            if (bSearch) bSearch.value = '';
+            selectDatePreset('today');
+        }
+
+        function printBookSalesReport() {
+            const periodText = document.getElementById('periodBadgeText')?.innerText || 'Daily Sales Report';
+            const totalSales = document.getElementById('kpiTotalSales')?.innerText || 'BDT 0.00';
+            const totalQty = document.getElementById('kpiTotalQty')?.innerText || '0 Units';
+            const totalOrders = document.getElementById('kpiTotalOrders')?.innerText || '0';
+
+            const books = (filteredBooksSold && filteredBooksSold.length > 0) ? filteredBooksSold : currentBooksSold;
+
+            const rowsHtml = books.map((b, i) => `
+                <tr>
+                    <td style="padding: 6px 0; border-bottom: 1px dashed #ccc;">
+                        ${i + 1}. ${escapeHtml(b.title)}
+                        ${b.author ? `<br><small style="color:#555;">by ${escapeHtml(b.author)}</small>` : ''}
+                    </td>
+                    <td style="padding: 6px 0; text-align: center; border-bottom: 1px dashed #ccc; font-weight: bold;">x${b.total_qty}</td>
+                    <td style="padding: 6px 0; text-align: right; border-bottom: 1px dashed #ccc; font-weight: bold;">BDT ${parseFloat(b.total_revenue || 0).toFixed(2)}</td>
+                </tr>
+            `).join('');
+
+            const printContainer = document.getElementById('receiptToPrint');
+            printContainer.innerHTML = `
+                <div class="invoice-receipt">
+                    <div class="receipt-header">
+                        <img src="../assets/logo.webp" alt="Logo">
+                        <h2>ONTOMEEL</h2>
+                        <p style="font-weight:700;">Library & Bookstore</p>
+                        <p style="font-size: 11px; margin-top: 5px;"><strong>BOOK-WISE SALES REPORT</strong></p>
+                        <p style="font-size: 11px;">${escapeHtml(periodText)}</p>
+                    </div>
+                    <div class="receipt-info" style="border-top:1px dashed #000; border-bottom:1px dashed #000;">
+                        <div class="receipt-row"><span>Generated:</span> <span>${new Date().toLocaleString()}</span></div>
+                        <div class="receipt-row"><span>Total Orders:</span> <span>${escapeHtml(totalOrders)}</span></div>
+                        <div class="receipt-row"><span>Items Sold:</span> <span>${escapeHtml(totalQty)}</span></div>
+                        <div class="receipt-row" style="font-weight: 800; font-size: 14px;"><span>Total Sales:</span> <span>${escapeHtml(totalSales)}</span></div>
+                    </div>
+                    <table class="receipt-items">
+                        <thead>
+                            <tr>
+                                <th style="width: 55%;">Item / Book</th>
+                                <th style="width: 20%; text-align: center;">Qty</th>
+                                <th style="width: 25%; text-align: right;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml || '<tr><td colspan="3" style="text-align:center; padding:10px;">No books sold in this period</td></tr>'}
+                        </tbody>
+                    </table>
+                    <div class="receipt-totals" style="border-top: 2px solid #000;">
+                        <div class="receipt-row total-bold"><span>Total Net Revenue:</span> <span>${escapeHtml(totalSales)}</span></div>
+                    </div>
+                    <div style="margin-top: 15px; text-align: center; opacity: 0.8; font-size: 9px;">
+                        Software by VIVAGO TECHNOLOGIES
+                    </div>
+                </div>
+            `;
+
+            window.print();
         }
 
         async function orderAction(type) {
@@ -1256,8 +1808,8 @@ renderUserUI(true); ?>
                 searchTimer = setTimeout(fetchOrders, 250);
             });
             document.getElementById('statusFilter')?.addEventListener('change', fetchOrders);
-            document.getElementById('dateStart')?.addEventListener('change', fetchOrders);
-            document.getElementById('dateEnd')?.addEventListener('change', fetchOrders);
+            document.getElementById('dateStart')?.addEventListener('change', onCustomDateChange);
+            document.getElementById('dateEnd')?.addEventListener('change', onCustomDateChange);
         }
 
         if (document.readyState === 'loading') {

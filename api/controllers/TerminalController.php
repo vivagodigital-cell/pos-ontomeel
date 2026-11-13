@@ -476,7 +476,115 @@ try {
 
         $stmt = $pdo->prepare($query);
         $stmt->execute($params);
-        echo json_encode(['success' => true, 'orders' => $stmt->fetchAll()]);
+        $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // 1. Sales Summary for the filtered period
+        $sumQuery = "SELECT 
+            COUNT(DISTINCT o.id) as total_orders,
+            COUNT(DISTINCT CASE WHEN o.payment_status = 'Paid' THEN o.id END) as paid_orders,
+            COALESCE(SUM(CASE WHEN o.payment_status = 'Paid' THEN o.total_amount ELSE 0 END), 0) as total_sales,
+            COALESCE(SUM(CASE WHEN o.payment_status = 'Paid' THEN o.discount ELSE 0 END), 0) as total_discount
+            FROM orders o LEFT JOIN members m ON o.member_id = m.id WHERE 1=1";
+        
+        $sumParams = [];
+        if (!empty($search)) {
+            $sumQuery .= " AND (o.invoice_no LIKE ? OR m.full_name LIKE ? OR o.guest_name LIKE ? OR m.phone LIKE ? OR o.guest_phone LIKE ?)";
+            $sh = "%$search%";
+            array_push($sumParams, $sh, $sh, $sh, $sh, $sh);
+        }
+        if (!empty($status)) {
+            $sumQuery .= " AND o.payment_status = ?";
+            $sumParams[] = $status;
+        }
+        if (!empty($method)) {
+            $sumQuery .= " AND o.payment_method LIKE ?";
+            $sumParams[] = "%$method%";
+        }
+        if (!empty($staff)) {
+            $sumQuery .= " AND (o.staff_name LIKE ? OR o.staff_id = ?)";
+            $sumParams[] = "%$staff%";
+            $sumParams[] = $staff;
+        }
+        if (!empty($date_start)) {
+            $sumQuery .= " AND o.order_date >= ?";
+            $sumParams[] = $date_start . ' 00:00:00';
+        }
+        if (!empty($date_end)) {
+            $sumQuery .= " AND o.order_date <= ?";
+            $sumParams[] = $date_end . ' 23:59:59';
+        }
+
+        $sumStmt = $pdo->prepare($sumQuery);
+        $sumStmt->execute($sumParams);
+        $summary = $sumStmt->fetch(PDO::FETCH_ASSOC) ?: [
+            'total_orders' => 0,
+            'paid_orders' => 0,
+            'total_sales' => 0,
+            'total_discount' => 0
+        ];
+
+        // 2. Book-wise / Item-wise Sales Breakdown for the filtered period
+        $bookQuery = "SELECT 
+            COALESCE(b.title, inv.item_name, po.title, 'General Item') as title,
+            COALESCE(b.author, po.author, '') as author,
+            COALESCE(b.isbn, inv.barcode, '') as isbn,
+            COALESCE(oi.item_type, 'Book') as item_type,
+            SUM(oi.quantity) as total_qty,
+            SUM(oi.total_price) as total_revenue,
+            COUNT(DISTINCT o.id) as order_count,
+            ROUND(SUM(oi.total_price) / SUM(oi.quantity), 2) as avg_price
+        FROM order_items oi
+        JOIN orders o ON oi.order_id = o.id
+        LEFT JOIN members m ON o.member_id = m.id
+        LEFT JOIN books b ON oi.book_id = b.id AND (oi.item_type = 'Book' OR oi.item_type IS NULL)
+        LEFT JOIN inventory_items inv ON oi.book_id = inv.id AND (oi.item_type != 'Book')
+        LEFT JOIN pre_orders po ON oi.preorder_id = po.id
+        WHERE 1=1";
+
+        $bookParams = [];
+        if (!empty($search)) {
+            $bookQuery .= " AND (o.invoice_no LIKE ? OR m.full_name LIKE ? OR o.guest_name LIKE ? OR m.phone LIKE ? OR o.guest_phone LIKE ? OR b.title LIKE ? OR inv.item_name LIKE ?)";
+            $sh = "%$search%";
+            array_push($bookParams, $sh, $sh, $sh, $sh, $sh, $sh, $sh);
+        }
+        if (!empty($status)) {
+            $bookQuery .= " AND o.payment_status = ?";
+            $bookParams[] = $status;
+        } else {
+            $bookQuery .= " AND o.payment_status = 'Paid'";
+        }
+        if (!empty($method)) {
+            $bookQuery .= " AND o.payment_method LIKE ?";
+            $bookParams[] = "%$method%";
+        }
+        if (!empty($staff)) {
+            $bookQuery .= " AND (o.staff_name LIKE ? OR o.staff_id = ?)";
+            $bookParams[] = "%$staff%";
+            $bookParams[] = $staff;
+        }
+        if (!empty($date_start)) {
+            $bookQuery .= " AND o.order_date >= ?";
+            $bookParams[] = $date_start . ' 00:00:00';
+        }
+        if (!empty($date_end)) {
+            $bookQuery .= " AND o.order_date <= ?";
+            $bookParams[] = $date_end . ' 23:59:59';
+        }
+
+        $bookQuery .= " GROUP BY title, author, isbn, item_type ORDER BY total_qty DESC, total_revenue DESC";
+
+        $bookStmt = $pdo->prepare($bookQuery);
+        $bookStmt->execute($bookParams);
+        $booksSold = $bookStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $summary['total_items_sold'] = array_sum(array_column($booksSold, 'total_qty'));
+
+        echo json_encode([
+            'success' => true,
+            'orders' => $orders,
+            'summary' => $summary,
+            'books_sold' => $booksSold
+        ]);
     }
     elseif ($action === 'orderAction') {
         $data = json_decode(file_get_contents('php://input'), true);
