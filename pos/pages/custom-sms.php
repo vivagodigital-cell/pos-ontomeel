@@ -12,7 +12,7 @@ renderUserUI(true);
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="../assets/pos-styles.css?v=1.0">
+    <link rel="stylesheet" href="../assets/pos-styles.css?v=2.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -48,8 +48,8 @@ renderUserUI(true);
         }
 
         .main-content {
-            margin-left: 260px;
-            padding: 2.5rem;
+            margin-left: 245px;
+            padding: 1.5rem;
             min-height: 100vh;
             box-sizing: border-box;
         }
@@ -64,7 +64,7 @@ renderUserUI(true);
         }
 
         .page-title h1 {
-            font-size: 2.25rem;
+            font-size: 1.15rem;
             font-weight: 900;
             letter-spacing: -0.025em;
             margin: 0;
@@ -133,7 +133,7 @@ renderUserUI(true);
         }
 
         .stat-info .stat-value {
-            font-size: 1.5rem;
+            font-size: 1.15rem;
             font-weight: 800;
             color: var(--text-main);
             line-height: 1.2;
@@ -593,7 +593,7 @@ renderUserUI(true);
             border-radius: var(--radius-lg);
             width: 100%;
             max-width: 540px;
-            padding: 2rem;
+            padding: 1.25rem;
             box-shadow: var(--shadow-lg);
             border: 1px solid var(--border);
             position: relative;
@@ -1235,7 +1235,7 @@ renderUserUI(true);
                 } else {
                     tbody.innerHTML = `
                         <tr>
-                            <td colspan="5" style="text-align: center; padding: 2rem; color: #ef4444;">
+                            <td colspan="5" style="text-align: center; padding: 1.25rem; color: #ef4444;">
                                 <i class="fa-solid fa-triangle-exclamation"></i> ${data.error || 'Failed to fetch buyers'}
                             </td>
                         </tr>
@@ -1244,7 +1244,7 @@ renderUserUI(true);
             } catch (err) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="5" style="text-align: center; padding: 2rem; color: #ef4444;">
+                        <td colspan="5" style="text-align: center; padding: 1.25rem; color: #ef4444;">
                             <i class="fa-solid fa-triangle-exclamation"></i> Network error loading buyers.
                         </td>
                     </tr>
@@ -1267,7 +1267,7 @@ renderUserUI(true);
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="5" style="text-align: center; padding: 2.5rem; color: #64748b;">
+                        <td colspan="5" style="text-align: center; padding: 1.5rem; color: #64748b;">
                             <i class="fa-regular fa-folder-open fa-2x" style="margin-bottom: 0.5rem; color: #cbd5e1;"></i>
                             <p style="margin: 0; font-weight: 600;">No matching buyers found for these filters.</p>
                         </td>

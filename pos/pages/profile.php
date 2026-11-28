@@ -6,27 +6,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Profile | Ontomeel POS</title>
-    <link rel="stylesheet" href="../assets/pos-styles.css?v=1.0">
+    <link rel="stylesheet" href="../assets/pos-styles.css?v=2.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
         .profile-container {
             max-width: 800px;
-            margin: 3rem auto;
-            padding: 0 1.5rem;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
         }
 
         .profile-header {
             background: white;
-            border-radius: 24px;
-            padding: 3rem;
+            border-radius: 16px;
+            padding: 1.75rem;
             border: 1px solid var(--border-light);
             box-shadow: var(--shadow-lg);
             display: flex;
             align-items: center;
-            gap: 2.5rem;
-            margin-bottom: 2rem;
+            gap: 1.5rem;
+            margin-bottom: 1.25rem;
             position: relative;
             overflow: hidden;
         }
@@ -42,14 +42,14 @@
         }
 
         .large-avatar {
-            width: 120px;
-            height: 120px;
+            width: 80px;
+            height: 80px;
             background: #f1f5f9;
-            border-radius: 30px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 3.5rem;
+            font-size: 2.5rem;
             color: #64748b;
             border: 1px solid #e2e8f0;
         }
@@ -59,10 +59,10 @@
         }
 
         .header-info h1 {
-            font-size: 2rem;
+            font-size: 1.35rem;
             font-weight: 800;
             color: #1e293b;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.35rem;
         }
 
         .role-badge-large {
@@ -83,8 +83,8 @@
 
         .info-card {
             background: white;
-            border-radius: 20px;
-            padding: 2rem;
+            border-radius: 14px;
+            padding: 1.25rem;
             border: 1px solid var(--border-light);
             box-shadow: var(--shadow-sm);
         }
@@ -197,7 +197,7 @@
 
         .price-card {
             background: white;
-            border-radius: 24px;
+            border-radius: 16px;
             padding: 2.5rem 2rem;
             border: 1px solid #e2e8f0;
             display: flex;
@@ -222,7 +222,7 @@
             top: 20px;
             right: 20px;
             padding: 4px 12px;
-            border-radius: 20px;
+            border-radius: 14px;
             font-size: 0.7rem;
             font-weight: 800;
             text-transform: uppercase;
@@ -232,7 +232,7 @@
             font-size: 1.25rem;
             font-weight: 800;
             color: #1e293b;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.35rem;
         }
 
         .plan-price {
@@ -308,7 +308,7 @@
 
 <body>
     <div class="profile-container">
-        <div style="margin-bottom: 2rem;">
+        <div style="margin-bottom: 1.25rem;">
             <a href="terminal.php"
                 style="color: #64748b; text-decoration: none; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-arrow-left"></i>
@@ -354,7 +354,7 @@
         <!-- Subscription Offers -->
         <div class="pricing-section">
             <div style="text-align: center; margin-bottom: 3rem;">
-                <h2 style="font-size: 2rem; font-weight: 800; color: #1e293b; margin-bottom: 0.5rem;">Upgrade Your Experience</h2>
+                <h2 style="font-size: 1.35rem; font-weight: 800; color: #1e293b; margin-bottom: 0.35rem;">Upgrade Your Experience</h2>
                 <p style="color: #64748b; font-weight: 500;">Scale your business with our professional POS plans</p>
             </div>
 
@@ -427,7 +427,7 @@
 
             <!-- New User Form -->
             <div id="new-user-form"
-                style="display: none; background: white; padding: 2rem; border-radius: 20px; border: 1px solid #e2e8f0; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+                style="display: none; background: white; padding: 1.25rem; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 1.25rem; box-shadow: var(--shadow-sm);">
                 <h3 style="margin-bottom: 1.5rem;">Create New POS User</h3>
                 <form id="create-user-form" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                     <input type="text" id="new-full-name" placeholder="Full Name" required

@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="assets/pos-styles.css?v=1.0">
+    <link rel="stylesheet" href="assets/pos-styles.css?v=2.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -31,10 +31,10 @@
 
         .modal-card {
             background: white;
-            width: 600px;
+            width: 520px;
             max-width: 95%;
-            border-radius: 28px;
-            padding: 2.5rem;
+            border-radius: 20px;
+            padding: 1.75rem;
             box-shadow: 0 25px 70px -10px rgba(15, 23, 42, 0.2);
             animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -53,19 +53,19 @@
 
         .search-results {
             background: #f8fafc;
-            border-radius: 12px;
-            margin-top: 5px;
-            max-height: 150px;
+            border-radius: 10px;
+            margin-top: 4px;
+            max-height: 130px;
             overflow-y: auto;
             border: 1px solid #e2e8f0;
             display: none;
         }
 
         .result-item {
-            padding: 10px 15px;
+            padding: 8px 12px;
             cursor: pointer;
             border-bottom: 1px solid #e2e8f0;
-            font-size: 0.9rem;
+            font-size: 0.8rem;
         }
 
         .result-item:hover {
@@ -75,9 +75,9 @@
         .selected-badge {
             background: #eff6ff;
             color: #2563eb;
-            padding: 12px;
-            border-radius: 14px;
-            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -85,12 +85,12 @@
 
         .quick-input {
             width: 100%;
-            padding: 12px 18px;
+            padding: 10px 14px;
             border: 1.5px solid #e2e8f0;
-            border-radius: 14px;
-            font-size: 0.95rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
             outline: none;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
 
         .quick-input:focus {
@@ -101,10 +101,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px;
+            padding: 8px;
             background: #f8fafc;
-            border-radius: 10px;
-            margin-bottom: 5px;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            font-size: 0.82rem;
         }
 
         #toastContainer {
@@ -117,44 +118,45 @@
         .toast {
             background: #1e293b;
             color: white;
-            padding: 15px 25px;
-            border-radius: 12px;
-            margin-top: 10px;
+            padding: 11px 18px;
+            border-radius: 10px;
+            margin-top: 8px;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            font-size: 0.82rem;
         }
 
         .stats-grid {
-            margin-bottom: 3rem;
+            margin-bottom: 1.5rem;
         }
 
         .section-header {
-            margin-bottom: 1.5rem;
-            padding-left: 5px;
+            margin-bottom: 0.85rem;
+            padding-left: 4px;
         }
 
         .action-grid {
-            margin-bottom: 3.5rem;
+            margin-bottom: 1.75rem;
         }
 
         .summary-card {
             background: white;
-            border-radius: 24px;
+            border-radius: 16px;
             border: 1px solid var(--border-light);
-            padding: 2.5rem;
-            margin-bottom: 3rem;
+            padding: 1.5rem;
+            margin-bottom: 1.75rem;
             box-shadow: var(--shadow-sm);
         }
 
         .summary-list {
             list-style: none;
             padding: 0;
-            margin-top: 1rem;
+            margin-top: 0.65rem;
         }
 
         .summary-item {
             display: flex;
             justify-content: space-between;
-            padding: 12px 0;
+            padding: 8px 0;
             border-bottom: 1px solid #f1f5f9;
         }
 
@@ -163,9 +165,9 @@
         }
 
         .badge-pill {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 16px;
+            font-size: 0.68rem;
             font-weight: 700;
         }
 
@@ -191,7 +193,7 @@
                 </div>
                 <div class="user-profile">
                     <img src="https://ui-avatars.com/api/?name=Admin&background=eff6ff&color=2563eb&bold=true"
-                        alt="User" style="width: 44px; border-radius: 12px; border: 1px solid var(--border-light);">
+                        alt="User" style="width: 36px; border-radius: 10px; border: 1px solid var(--border-light);">
                 </div>
             </div>
         </header>
@@ -261,9 +263,9 @@
             </div>
 
             <div class="summary-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <h2 style="font-weight: 800; color: var(--text-header); margin: 0;"><i class="fa-solid fa-chart-line" style="color: var(--primary-blue); margin-right: 10px;"></i> Activity Summary</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <h2 style="font-weight: 800; color: var(--text-header); margin: 0; font-size: 1.1rem;"><i class="fa-solid fa-chart-line" style="color: var(--primary-blue); margin-right: 8px;"></i> Activity Summary</h2>
                         <span id="summaryTime" class="badge-pill badge-blue">Today</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px;">
@@ -274,23 +276,23 @@
                     </div>
                 </div>
                 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
                     <div>
-                        <h4 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 1rem;">Customer Purchases</h4>
+                        <h4 style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 0.65rem;">Customer Purchases</h4>
                         <div id="customerPurchasesList" class="summary-list">
                             <!-- Items will be injected here -->
                             <p style="color: var(--text-muted); font-size: 0.9rem;">Loading today's activity...</p>
                         </div>
                     </div>
                     <div>
-                        <h4 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 1rem;">Item Sales Performance</h4>
+                        <h4 style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 0.65rem;">Item Sales Performance</h4>
                         <div id="bookSalesList" class="summary-list">
                             <!-- Items will be injected here -->
                         </div>
                         
-                        <div id="mostBooksSection" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px dashed #e2e8f0;">
-                            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-header);">Top Customer of the Day:</div>
-                            <div id="topCustomerDisplay" style="font-weight: 800; color: var(--primary-blue); font-size: 1.1rem; margin-top: 5px;">-</div>
+                        <div id="mostBooksSection" style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed #e2e8f0;">
+                            <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-header);">Top Customer of the Day:</div>
+                            <div id="topCustomerDisplay" style="font-weight: 800; color: var(--primary-blue); font-size: 0.95rem; margin-top: 4px;">-</div>
                         </div>
                     </div>
                 </div>

@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="../assets/pos-styles.css?v=1.0">
+    <link rel="stylesheet" href="../assets/pos-styles.css?v=2.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,14 +17,14 @@
         .supplier-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 2rem;
-            margin-top: 2rem;
+            gap: 1.25rem;
+            margin-top: 1.25rem;
         }
 
         .data-card {
             background: white;
-            border-radius: 24px;
-            padding: 2rem;
+            border-radius: 16px;
+            padding: 1.25rem;
             border: 1px solid var(--border-light);
             box-shadow: var(--shadow-md);
         }
@@ -40,7 +40,7 @@
 
 
         .page-title h1 {
-            font-size: 1.5rem;
+            font-size: 1.15rem;
             margin-bottom: 4px;
             white-space: nowrap;
         }
@@ -76,7 +76,7 @@
 
 
         td {
-            padding: 1.25rem 1rem;
+            padding: 0.75rem 0.65rem;
             border-bottom: 1px solid var(--border-light);
             color: var(--text-body);
         }
@@ -104,7 +104,7 @@
             background: white;
             width: 450px;
             margin: 0 auto;
-            border-radius: 28px;
+            border-radius: 18px;
             overflow: hidden;
             box-shadow: 0 25px 70px -10px rgba(15, 23, 42, 0.2);
             animation: modalPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);

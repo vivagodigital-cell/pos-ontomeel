@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="../assets/pos-styles.css?v=1.0">
+    <link rel="stylesheet" href="../assets/pos-styles.css?v=2.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,23 +17,23 @@
         .report-grid {
             display: grid;
             grid-template-columns: 2fr 1fr;
-            gap: 2rem;
-            margin-top: 2rem;
+            gap: 1.25rem;
+            margin-top: 1.25rem;
         }
 
         .chart-container {
             background: white;
-            border-radius: 24px;
-            padding: 2rem;
+            border-radius: 16px;
+            padding: 1.25rem;
             border: 1px solid var(--border-light);
             box-shadow: var(--shadow-md);
-            margin-bottom: 2rem;
+            margin-bottom: 1.25rem;
         }
 
         .ai-insight-card {
             background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border-radius: 24px;
-            padding: 2.5rem;
+            border-radius: 16px;
+            padding: 1.5rem;
             color: white;
             position: relative;
             overflow: hidden;

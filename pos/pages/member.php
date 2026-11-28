@@ -9,16 +9,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="../assets/pos-styles.css?v=1.0">
+    <link rel="stylesheet" href="../assets/pos-styles.css?v=2.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         .member-container {
             background: white;
-            border-radius: 24px;
+            border-radius: 16px;
             border: 1px solid var(--border-light);
-            padding: 2rem;
+            padding: 1.25rem;
             box-shadow: var(--shadow-md);
         }
 
@@ -26,9 +26,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2rem;
+            margin-bottom: 1.25rem;
             flex-wrap: wrap;
-            gap: 1rem;
+            gap: 0.75rem;
         }
 
         .member-table-wrapper {
@@ -53,7 +53,7 @@
         }
 
         td {
-            padding: 1.15rem 1rem;
+            padding: 0.75rem 0.65rem;
             border-bottom: 1px solid var(--border-light);
             color: var(--text-body);
             vertical-align: middle;
@@ -244,7 +244,7 @@
             background: white;
             width: 440px;
             max-width: 95vw;
-            border-radius: 28px;
+            border-radius: 18px;
             overflow: hidden;
             box-shadow: 0 25px 70px -10px rgba(15, 23, 42, 0.25);
             animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);

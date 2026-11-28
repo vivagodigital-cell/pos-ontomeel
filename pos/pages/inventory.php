@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="../assets/pos-styles.css?v=1.0">
+    <link rel="stylesheet" href="../assets/pos-styles.css?v=2.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js" defer></script>
@@ -48,7 +48,7 @@
         }
 
         .stat-value {
-            font-size: 1.5rem;
+            font-size: 1.15rem;
             font-weight: 900;
             color: var(--text-header);
             line-height: 1;
@@ -110,7 +110,7 @@
 
         .fpill {
             padding: 8px 16px;
-            border-radius: 20px;
+            border-radius: 14px;
             border: 2px solid #e2e8f0;
             background: white;
             color: var(--text-muted);
@@ -138,7 +138,7 @@
         /* ---- Cards ---- */
         .inv-card {
             background: white;
-            border-radius: 20px;
+            border-radius: 14px;
             overflow: hidden;
             border: 1px solid var(--border-light);
             box-shadow: var(--shadow-sm);
@@ -166,7 +166,7 @@
             text-transform: uppercase;
             letter-spacing: 0.6px;
             padding: 4px 10px;
-            border-radius: 20px;
+            border-radius: 14px;
         }
 
         .type-Stationary {
@@ -331,8 +331,8 @@
 
         .modal-box {
             background: white;
-            padding: 2.5rem;
-            border-radius: 24px;
+            padding: 1.5rem;
+            border-radius: 16px;
             width: 100%;
             max-width: 520px;
             box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.3);
@@ -360,7 +360,7 @@
 
         .modal-head h3 {
             margin: 0;
-            font-size: 1.4rem;
+            font-size: 1.15rem;
             font-weight: 800;
             color: var(--text-header);
         }
@@ -605,7 +605,7 @@
             position: absolute;
             inset: 0;
             background: #cbd5e1;
-            border-radius: 24px;
+            border-radius: 16px;
             transition: 0.25s;
             cursor: pointer;
         }

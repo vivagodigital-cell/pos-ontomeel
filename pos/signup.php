@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ontomeel POS | Temporary Signup</title>
-    <link rel="stylesheet" href="assets/pos-styles.css?v=1.0">
+    <link rel="stylesheet" href="assets/pos-styles.css?v=2.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -25,7 +25,7 @@
             backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.3);
             width: 440px;
-            padding: 3rem;
+            padding: 1.75rem;
             border-radius: 40px;
             box-shadow: 0 40px 100px -20px rgba(37, 99, 235, 0.1);
             animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
@@ -45,7 +45,7 @@
             width: 80px;
             height: 80px;
             background: white;
-            border-radius: 24px;
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;

@@ -15,7 +15,7 @@
     <nav class="sidebar">
         <div class="logo-wrapper">
             <div class="logo-icon">
-                <img src="${basePath}assets/logo.webp" alt="Ontomeel Logo" style="width: 30px; height: 30px; object-fit: contain;">
+                <img src="${basePath}assets/logo.webp" alt="Ontomeel Logo" style="width: 26px; height: 26px; object-fit: contain;">
             </div>
             <span class="logo-text">ONTOMEEL</span>
         </div>
@@ -70,8 +70,8 @@
                 </a>
             </li>
         </ul>
-        <div style="margin-top: auto; padding: 1rem;">
-            <a href="javascript:void(0)" onclick="logout()" class="nav-link logout-btn" style="color: #ef4444; display: flex; align-items: center; gap: 12px; padding: 0.75rem; border-radius: 8px; transition: all 0.2s;">
+        <div style="margin-top: auto; padding: 0.5rem 0;">
+            <a href="javascript:void(0)" onclick="logout()" class="nav-link logout-btn" style="color: #ef4444; display: flex; align-items: center; gap: 11px; padding: 0.72rem 0.9rem; border-radius: 8px; transition: all 0.2s; font-size: 0.95rem;">
                 <i class="fa-solid fa-right-from-bracket"></i>
                 <span class="nav-text" style="font-weight: 600;">Logout</span>
             </a>

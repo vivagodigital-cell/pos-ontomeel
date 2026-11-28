@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="../assets/pos-styles.css?v=1.0">
+    <link rel="stylesheet" href="../assets/pos-styles.css?v=2.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,17 +25,17 @@
 
         .terminal-layout {
             display: grid;
-            grid-template-columns: 1fr 420px;
-            gap: 2rem;
-            height: calc(100vh - 160px);
-            margin-top: 1.5rem;
+            grid-template-columns: 1fr 350px;
+            gap: 1rem;
+            height: calc(100vh - 100px);
+            margin-top: 0;
         }
 
         /* Left side: Books Explorer */
         .explorer-pane {
             background: var(--glass-bg);
             backdrop-filter: blur(8px);
-            border-radius: 24px;
+            border-radius: 16px;
             border: 1px solid var(--border-light);
             display: flex;
             flex-direction: column;
@@ -44,7 +44,7 @@
         }
 
         .pane-header {
-            padding: 1.5rem 2rem;
+            padding: 1rem 1.25rem;
             border-bottom: 1px solid var(--border-light);
             display: flex;
             justify-content: space-between;
@@ -54,18 +54,18 @@
 
         .browse-grid {
             flex-grow: 1;
-            padding: 2rem;
+            padding: 1rem;
             overflow-y: auto;
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
             align-content: start;
         }
 
         .book-pill {
             background: white;
             border: 1px solid var(--border-light);
-            border-radius: 20px;
+            border-radius: 14px;
             padding: 1rem;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             cursor: pointer;
@@ -162,19 +162,20 @@
             margin-top: 4px;
         }
 
-        /* Right side: Modern Cart */
+        /* Right side: Compact Modern Cart */
         .cart-pane {
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 0.85rem;
+            min-height: 0;
         }
 
         .member-card {
             background: var(--glass-bg);
             backdrop-filter: blur(8px);
             border: 1px solid var(--border-light);
-            border-radius: 24px;
-            padding: 1.5rem;
+            border-radius: 14px;
+            padding: 0.85rem;
             box-shadow: var(--glass-shadow);
             position: relative;
             z-index: 10;
@@ -183,8 +184,9 @@
         .pos-cart {
             background: white;
             border: 1px solid var(--border-light);
-            border-radius: 24px;
+            border-radius: 14px;
             flex-grow: 1;
+            min-height: 0;
             display: flex;
             flex-direction: column;
             box-shadow: var(--shadow-lg);
@@ -192,7 +194,7 @@
         }
 
         .cart-header {
-            padding: 1.5rem;
+            padding: 0.75rem 1rem;
             border-bottom: 1px solid var(--border-light);
             display: flex;
             justify-content: space-between;
@@ -201,15 +203,15 @@
 
         .cart-list {
             flex-grow: 1;
-            padding: 1.5rem;
+            padding: 0.75rem 1rem;
             overflow-y: auto;
         }
 
         .cart-row {
             display: flex;
-            gap: 16px;
-            padding: 12px;
-            border-radius: 16px;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 10px;
             border-bottom: 1px solid #f1f5f9;
             transition: background 0.2s;
         }
@@ -219,9 +221,9 @@
         }
 
         .cart-img {
-            width: 50px;
-            height: 70px;
-            border-radius: 8px;
+            width: 38px;
+            height: 52px;
+            border-radius: 6px;
             background: var(--primary-blue-soft);
             object-fit: cover;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -236,28 +238,28 @@
 
         .cart-total-sect {
             background: #fcfdfe;
-            padding: 1.5rem 2rem 2rem;
+            padding: 0.85rem 1rem 1rem;
             border-top: 1px solid var(--border-light);
         }
 
         .action-btns {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-top: 1.5rem;
+            gap: 10px;
+            margin-top: 0.75rem;
         }
 
         .btn-action {
-            height: 52px;
-            border-radius: 14px;
+            height: 40px;
+            border-radius: 10px;
             border: none;
             font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            font-size: 0.95rem;
+            gap: 6px;
+            font-size: 0.85rem;
             transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
@@ -307,45 +309,45 @@
             background: rgba(248, 250, 252, 0.82);
             backdrop-filter: blur(14px);
             z-index: 50;
-            padding: 1.25rem 0;
-            margin-bottom: 2rem !important;
+            padding: 0.65rem 0;
+            margin-bottom: 0.75rem !important;
             border-bottom: 1px solid rgba(226, 232, 240, 0.6);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 2rem;
+            gap: 1.25rem;
         }
 
         .header-center-search {
             flex-grow: 1;
             display: flex;
             justify-content: center;
-            max-width: 700px;
+            max-width: 600px;
         }
 
         .main-search-box {
             background: white;
-            border: 2px solid var(--border-light);
-            border-radius: 20px;
-            padding: 0 1.75rem;
-            height: 60px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 0 1.15rem;
+            height: 44px;
             width: 100%;
             display: flex;
             align-items: center;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.04);
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
         .main-search-box:focus-within {
             border-color: var(--primary-blue);
-            box-shadow: 0 15px 30px -5px rgba(37, 99, 235, 0.12);
-            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.12);
+            transform: translateY(-1px);
         }
 
         .main-search-box i {
             color: var(--primary-blue);
-            font-size: 1.2rem;
-            margin-right: 15px;
+            font-size: 1rem;
+            margin-right: 10px;
         }
 
         .main-search-box input {
@@ -353,7 +355,7 @@
             border: none;
             color: var(--text-header);
             width: 100%;
-            font-size: 1.1rem;
+            font-size: 0.92rem;
             font-weight: 600;
         }
 
@@ -417,18 +419,18 @@
         .customer-tabs {
             display: flex;
             background: #f1f5f9;
-            padding: 4px;
-            border-radius: 12px;
-            margin-bottom: 1.5rem;
+            padding: 3px;
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
         }
 
         .cust-tab {
             flex: 1;
-            padding: 10px;
+            padding: 6px 8px;
             text-align: center;
-            font-size: 0.85rem;
+            font-size: 0.78rem;
             font-weight: 700;
-            border-radius: 9px;
+            border-radius: 7px;
             cursor: pointer;
             transition: all 0.2s;
             color: var(--text-muted);
@@ -437,21 +439,21 @@
         .cust-tab.active {
             background: white;
             color: var(--primary-blue);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.05);
         }
 
         .guest-inputs {
             display: none;
             flex-direction: column;
-            gap: 12px;
+            gap: 8px;
         }
 
         .selected-member-display {
             display: none;
-            margin-top: 15px;
-            padding: 15px;
+            margin-top: 8px;
+            padding: 10px;
             background: #f0f7ff;
-            border-radius: 16px;
+            border-radius: 12px;
             border: 1px solid #dbeafe;
             justify-content: space-between;
             align-items: center;
@@ -463,13 +465,28 @@
             color: #1e40af;
             padding: 2px 8px;
             border-radius: 6px;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 700;
             text-transform: uppercase;
         }
 
+        .btn-quick-add {
+            background: #eff6ff;
+            color: var(--primary-blue);
+            border: 1px solid #bfdbfe;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
         .btn-quick-add:hover {
-            background: #dcfce7;
+            background: #dbeafe;
             transform: translateY(-1px);
         }
 
@@ -477,16 +494,16 @@
         .terminal-actions-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 1rem;
+            gap: 6px;
+            margin-bottom: 0.65rem;
         }
 
         .terminal-btn {
             background: white;
             border: 1px solid var(--border-light);
-            border-radius: 12px;
-            padding: 10px 5px;
-            font-size: 0.75rem;
+            border-radius: 10px;
+            padding: 6px 4px;
+            font-size: 0.68rem;
             font-weight: 700;
             color: #64748b;
             cursor: pointer;
@@ -495,12 +512,12 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 3px;
             position: relative;
         }
 
         .terminal-btn i {
-            font-size: 1rem;
+            font-size: 0.85rem;
             color: #94a3b8;
         }
 
@@ -603,8 +620,8 @@
         .checkout-modal {
             background: white;
             width: 500px;
-            border-radius: 24px;
-            padding: 2.5rem;
+            border-radius: 16px;
+            padding: 1.5rem;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
             animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -704,7 +721,7 @@
         .borrow-modal {
             background: white;
             width: 450px;
-            border-radius: 24px;
+            border-radius: 16px;
             padding: 2rem;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
             animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -993,6 +1010,45 @@
                     letter-spacing: 0.3px;
                     white-space: nowrap;
                 }
+
+                .category-bar {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 6px;
+                    padding: 0.65rem 1.25rem;
+                    flex-shrink: 0;
+                    border-bottom: 1px solid var(--border-light);
+                    background: rgba(248, 250, 252, 0.65);
+                }
+
+                .filter-tab {
+                    padding: 5px 12px;
+                    border-radius: 999px;
+                    border: 1px solid #e2e8f0;
+                    background: white;
+                    color: var(--text-muted);
+                    font-weight: 600;
+                    font-size: 0.74rem;
+                    cursor: pointer;
+                    transition: all 0.18s ease;
+                    white-space: nowrap;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                }
+
+                .filter-tab:hover {
+                    border-color: var(--primary-blue);
+                    color: var(--primary-blue);
+                    background: #eff6ff;
+                }
+
+                .filter-tab.active {
+                    background: var(--primary-blue);
+                    color: white;
+                    border-color: var(--primary-blue);
+                    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+                }
             </style>
         </header>
 
@@ -1004,9 +1060,8 @@
                     <div id="bookCount" style="font-size: 0.8rem; color: var(--text-muted);">Loading...</div>
                 </div>
                 <!-- Filter tabs -->
-                <div id="categoryTabs" style="display: flex; gap: 8px; padding: 0 1.5rem 1rem; flex-shrink: 0; overflow-x: auto; scroll-behavior: smooth;">
-                    <button class="filter-tab active" onclick="setFilter('all', this)"
-                        style="padding: 6px 16px; border-radius: 20px; border: 2px solid transparent; background: var(--primary-blue); color: white; font-weight: 700; font-size: 0.75rem; cursor: pointer; transition: 0.2s; white-space: nowrap;">All</button>
+                <div id="categoryTabs" class="category-bar">
+                    <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
                     <!-- Categories will be loaded here -->
                 </div>
                 <div class="browse-grid" id="browseGrid">
@@ -1016,15 +1071,15 @@
 
             <!-- Cart -->
             <div class="cart-pane">
-                <div class="member-card" style="padding: 1.2rem;">
-                    <div class="customer-tabs" style="margin-bottom: 1.2rem;">
+                <div class="member-card">
+                    <div class="customer-tabs">
                         <div class="cust-tab active" onclick="switchCustomerTab('member')">Registered Member</div>
                         <div class="cust-tab" onclick="switchCustomerTab('guest')">Walk-in Guest</div>
                     </div>
 
                     <div id="memberSection">
                         <div
-                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                             <div
                                 style="font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">
                                 Session Control</div>
@@ -1107,57 +1162,57 @@
 
                 <div class="pos-cart">
                     <div class="cart-header">
-                        <span style="font-weight: 800; color: var(--text-header); font-size: 1.1rem;">Order
+                        <span style="font-weight: 800; color: var(--text-header); font-size: 0.95rem;">Order
                             Details</span>
                         <div id="cartStatus"
-                            style="font-size: 0.8rem; color: var(--accent-mint); font-weight: 700; display: none;"><i
+                            style="font-size: 0.75rem; color: var(--accent-mint); font-weight: 700; display: none;"><i
                                 class="fa-solid fa-check-circle"></i> Item Added</div>
                     </div>
                     <div class="cart-list" id="cartList">
-                        <div style="text-align: center; color: var(--text-muted); margin-top: 5rem; padding: 2rem;">
+                        <div style="text-align: center; color: var(--text-muted); margin-top: 2rem; padding: 1rem;">
                             <div style="position: relative; display: inline-block;">
                                 <i class="fa-solid fa-basket-shopping"
-                                    style="font-size: 3.5rem; opacity: 0.05; display: block; margin-bottom: 1.5rem;"></i>
+                                    style="font-size: 2.25rem; opacity: 0.06; display: block; margin-bottom: 0.75rem;"></i>
                                 <i class="fa-solid fa-plus"
-                                    style="position: absolute; bottom: 15px; right: -5px; font-size: 1.2rem; opacity: 0.2; color: var(--primary-blue);"></i>
+                                    style="position: absolute; bottom: 8px; right: -4px; font-size: 0.95rem; opacity: 0.25; color: var(--primary-blue);"></i>
                             </div>
-                            <div style="font-weight: 700; font-size: 0.9rem; opacity: 0.4;">Your cart is empty</div>
-                            <div style="font-size: 0.75rem; opacity: 0.4; margin-top: 4px;">Search and add books to
+                            <div style="font-weight: 700; font-size: 0.85rem; opacity: 0.5;">Your cart is empty</div>
+                            <div style="font-size: 0.72rem; opacity: 0.45; margin-top: 3px;">Search and add books to
                                 start</div>
                         </div>
                     </div>
                     <div class="cart-total-sect">
                         <div
-                            style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                            style="display: flex; justify-content: space-between; margin-bottom: 0.35rem; font-size: 0.8rem;">
                             <span style="color: var(--text-muted);">Selected Items</span>
                             <span id="cartCount" style="font-weight: 700;">0</span>
                         </div>
                         <div
-                            style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                            style="display: flex; justify-content: space-between; margin-bottom: 0.35rem; font-size: 0.8rem;">
                             <span style="color: var(--text-muted);">Subtotal</span>
                             <span id="cartSubtotal" style="font-weight: 700;">BDT 0.00</span>
                         </div>
                         <div
-                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.8rem;">
                             <span style="color: var(--text-muted);">Discount</span>
-                            <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 6px;">
                                 <div style="position: relative; display: flex; align-items: center;">
                                     <input type="number" id="cartDiscountPercent" class="checkout-input"
-                                        style="width: 55px; padding: 4px 22px 4px 8px; text-align: right; height: 30px; margin: 0; font-size: 0.85rem; border-radius: 8px;"
+                                        style="width: 50px; padding: 3px 18px 3px 6px; text-align: right; height: 26px; margin: 0; font-size: 0.78rem; border-radius: 6px;"
                                         placeholder="0" min="0" max="100" step="any" onkeyup="applyDiscount('percent')" onchange="applyDiscount('percent')">
-                                    <span style="position: absolute; right: 8px; font-size: 0.75rem; color: #94a3b8;">%</span>
+                                    <span style="position: absolute; right: 6px; font-size: 0.7rem; color: #94a3b8;">%</span>
                                 </div>
                                 <div style="position: relative; display: flex; align-items: center;">
                                     <input type="number" id="cartDiscount" class="checkout-input"
-                                        style="width: 85px; padding: 4px 8px 4px 32px; text-align: right; height: 30px; margin: 0; font-size: 0.85rem; border-radius: 8px;"
+                                        style="width: 78px; padding: 3px 6px 3px 28px; text-align: right; height: 26px; margin: 0; font-size: 0.78rem; border-radius: 6px;"
                                         placeholder="0" min="0" step="any" onkeyup="applyDiscount('amount')" onchange="applyDiscount('amount')">
-                                    <span style="position: absolute; left: 8px; font-size: 0.7rem; color: #94a3b8; font-weight: 600;">BDT</span>
+                                    <span style="position: absolute; left: 6px; font-size: 0.65rem; color: #94a3b8; font-weight: 600;">BDT</span>
                                 </div>
                             </div>
                         </div>
 
                         <div
-                            style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; color: var(--text-header); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-light);">
+                            style="display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 800; color: var(--text-header); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-light);">
                             <span>Total</span>
                             <span id="cartTotal">BDT 0.00</span>
                         </div>
@@ -1213,11 +1268,11 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: #f8fafc; padding: 15px; border-radius: 16px;">
                 <div>
                     <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700; margin: 0;">Total Payable</p>
-                    <span id="modalTotal" style="color: var(--primary-blue); font-weight: 800; font-size: 1.5rem;">BDT 0.00</span>
+                    <span id="modalTotal" style="color: var(--primary-blue); font-weight: 800; font-size: 1.15rem;">BDT 0.00</span>
                 </div>
                 <div style="text-align: right;">
                     <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; font-weight: 700; margin: 0;">Remaining</p>
-                    <span id="paymentRemaining" style="color: #ef4444; font-weight: 800; font-size: 1.5rem;">BDT 0.00</span>
+                    <span id="paymentRemaining" style="color: #ef4444; font-weight: 800; font-size: 1.15rem;">BDT 0.00</span>
                 </div>
             </div>
 
@@ -1286,7 +1341,7 @@
                 <h2 style="margin: 0; font-size: 1.25rem; color: var(--primary-blue); font-weight: 800;">Register Member
                 </h2>
                 <button onclick="closeMemberModal()"
-                    style="background: none; border: none; font-size: 1.5rem; color: #94a3b8; cursor: pointer;">&times;</button>
+                    style="background: none; border: none; font-size: 1.15rem; color: #94a3b8; cursor: pointer;">&times;</button>
             </div>
             <div style="display: flex; flex-direction: column; gap: 15px;">
                 <div>
@@ -1537,14 +1592,8 @@
         let activeFilter = 'all';
         function setFilter(filter, btn) {
             activeFilter = filter;
-            document.querySelectorAll('.filter-tab').forEach(t => {
-                t.style.background = 'white';
-                t.style.color = 'var(--text-muted)';
-                t.style.borderColor = '#e2e8f0';
-            });
-            btn.style.background = 'var(--primary-blue)';
-            btn.style.color = 'white';
-            btn.style.borderColor = 'transparent';
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
             applyFilter();
         }
 
@@ -2567,13 +2616,12 @@
                         const btn = document.createElement('button');
                         btn.className = 'filter-tab';
                         let icon = '';
-                        if(cat.name === 'Books') icon = '<i class="fa-solid fa-book" style="margin-right:4px;"></i>';
-                        else if(cat.name === 'Stationery') icon = '<i class="fa-solid fa-pen-ruler" style="margin-right:4px;"></i>';
-                        else if(cat.name === 'Inventory') icon = '<i class="fa-solid fa-box-open" style="margin-right:4px;"></i>';
-                        else icon = '<i class="fa-solid fa-tag" style="margin-right:4px;"></i>';
+                        if(cat.name === 'Books') icon = '<i class="fa-solid fa-book"></i>';
+                        else if(cat.name === 'Stationery') icon = '<i class="fa-solid fa-pen-ruler"></i>';
+                        else if(cat.name === 'Inventory') icon = '<i class="fa-solid fa-box-open"></i>';
+                        else icon = '<i class="fa-solid fa-tag"></i>';
 
                         btn.innerHTML = icon + cat.name;
-                        btn.style = "padding: 6px 16px; border-radius: 20px; border: 2px solid #e2e8f0; background: white; color: var(--text-muted); font-weight: 700; font-size: 0.75rem; cursor: pointer; transition: 0.2s; white-space: nowrap;";
                         btn.onclick = () => setFilter(cat.name, btn);
                         container.appendChild(btn);
                     });
