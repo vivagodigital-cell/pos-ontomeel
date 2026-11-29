@@ -132,10 +132,12 @@
         </style>
         `;
         const mainContainer = document.querySelector('.main-wrapper, .main-content');
-        if (mainContainer) {
-            mainContainer.insertAdjacentHTML('afterbegin', noticeHTML);
-        } else {
-            document.body.insertAdjacentHTML('afterbegin', noticeHTML);
+        if (!document.getElementById('maintenanceNoticeBanner')) {
+            if (mainContainer) {
+                mainContainer.insertAdjacentHTML('afterbegin', noticeHTML);
+            } else {
+                document.body.insertAdjacentHTML('afterbegin', noticeHTML);
+            }
         }
 
         // Ensure role-based visibility is immediately enforced regardless of DOMContentLoaded execution order

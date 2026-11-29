@@ -156,7 +156,7 @@
 </head>
 <body>
 
-    <script src="../assets/sidebar.js"></script>
+    <script src="../assets/sidebar.js?v=2.2"></script>
 
     <div class="main-wrapper">
         <header>

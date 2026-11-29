@@ -484,7 +484,7 @@
         </div>
     </div>
 
-    <script src="../assets/sidebar.js"></script>
+    <script src="../assets/sidebar.js?v=2.2"></script>
     <script>
         // Update subscription date from global config
         document.getElementById('sub-page-date').innerText = window.NEXT_PAYMENT_DISPLAY || 'May 1, 2026';
