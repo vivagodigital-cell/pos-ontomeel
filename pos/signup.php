@@ -195,6 +195,11 @@
 
         <div id="messageBox" class="message"></div>
 
+        <div id="maintenanceNoticeBanner" style="background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%); border: 1px solid #f59e0b; border-left: 4px solid #d97706; color: #92400e; border-radius: 10px; padding: 9px 12px; margin-bottom: 1rem; font-size: 0.8rem; line-height: 1.45; display: flex; align-items: flex-start; gap: 8px; text-align: left;">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #d97706; font-size: 0.95rem; margin-top: 2px; flex-shrink: 0;"></i>
+            <span><strong>রক্ষণাবেক্ষণ নোটিশ:</strong> আজ রাত ১১:০০টা থেকে আগামীকাল ভোর ৫:০০টা পর্যন্ত (২৯ নভেম্বর ১১:০০ PM – ৩০ নভেম্বর ৫:০০ AM) মেইনটেন্যান্সের কাজ চলবে। উক্ত সময়ে POS ব্যবহার না করার জন্য অনুরোধ করা হচ্ছে।</span>
+        </div>
+
         <form id="signupForm">
             <div class="form-group">
                 <input type="text" id="full_name" class="form-control" placeholder="Full Name" required>
