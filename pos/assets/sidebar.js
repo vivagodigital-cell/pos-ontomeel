@@ -92,54 +92,6 @@
         // Traditional fallback: Insert it before the main content
         document.body.insertAdjacentHTML('afterbegin', sidebarHTML);
 
-        // Maintenance Notice Banner (appears on all POS pages)
-        const noticeHTML = `
-        <div id="maintenanceNoticeBanner" class="maintenance-notice-banner" role="alert">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <span><strong>রক্ষণাবেক্ষণ নোটিশ:</strong> আজ রাত ১১:০০টা থেকে আগামীকাল ভোর ৫:০০টা পর্যন্ত (২৯ নভেম্বর ১১:০০ PM – ৩০ নভেম্বর ৫:০০ AM) মেইনটেন্যান্সের কাজ চলবে। উক্ত সময়ে POS ব্যবহার না করার জন্য অনুরোধ করা হচ্ছে।</span>
-        </div>
-        <style>
-            .maintenance-notice-banner {
-                background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
-                border: 1px solid #f59e0b;
-                border-left: 4px solid #d97706;
-                color: #92400e;
-                border-radius: 10px;
-                padding: 8px 14px;
-                margin-bottom: 12px;
-                font-size: 0.84rem;
-                font-weight: 500;
-                line-height: 1.45;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                box-shadow: 0 2px 6px rgba(217, 119, 6, 0.1);
-            }
-            .maintenance-notice-banner i {
-                color: #d97706;
-                font-size: 1rem;
-                flex-shrink: 0;
-            }
-            .maintenance-notice-banner strong {
-                font-weight: 700;
-                color: #78350f;
-            }
-            @media print {
-                .maintenance-notice-banner {
-                    display: none !important;
-                }
-            }
-        </style>
-        `;
-        const mainContainer = document.querySelector('.main-wrapper, .main-content');
-        if (!document.getElementById('maintenanceNoticeBanner')) {
-            if (mainContainer) {
-                mainContainer.insertAdjacentHTML('afterbegin', noticeHTML);
-            } else {
-                document.body.insertAdjacentHTML('afterbegin', noticeHTML);
-            }
-        }
-
         // Ensure role-based visibility is immediately enforced regardless of DOMContentLoaded execution order
         const roleLower = (window.posUserRole || '').toLowerCase().trim();
         if (roleLower === 'super admin' || roleLower === 'superadmin') {

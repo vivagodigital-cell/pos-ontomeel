@@ -811,7 +811,7 @@ renderUserUI(true); ?>
 </head>
 
 <body>
-    <script src="../assets/sidebar.js?v=2.2"></script>
+    <script src="../assets/sidebar.js?v=2.3"></script>
 
     <div class="main-wrapper">
         <header>

@@ -689,7 +689,7 @@ renderUserUI(true);
 
 <body>
     <!-- Sidebar rendered automatically by sidebar.js -->
-    <script src="../assets/sidebar.js?v=2.2"></script>
+    <script src="../assets/sidebar.js?v=2.3"></script>
 
     <div class="main-content">
         <!-- Page Header -->

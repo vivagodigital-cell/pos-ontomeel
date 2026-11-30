@@ -15,7 +15,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Emergency Maintenance Mode: Set to true to lock POS access across all pages
 if (!defined('POS_EMERGENCY_MAINTENANCE')) {
-    define('POS_EMERGENCY_MAINTENANCE', true);
+    define('POS_EMERGENCY_MAINTENANCE', false);
 }
 
 function checkMaintenanceMode() {
