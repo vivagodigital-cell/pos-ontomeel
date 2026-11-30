@@ -13,8 +13,139 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Emergency Maintenance Mode: Set to true to lock POS access across all pages
+if (!defined('POS_EMERGENCY_MAINTENANCE')) {
+    define('POS_EMERGENCY_MAINTENANCE', true);
+}
+
+function checkMaintenanceMode() {
+    if (!defined('POS_EMERGENCY_MAINTENANCE') || POS_EMERGENCY_MAINTENANCE !== true) {
+        return;
+    }
+    ?>
+    <!DOCTYPE html>
+    <html lang="bn">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Emergency Update | Ontomeel POS</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+        <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body {
+                background: radial-gradient(circle at top right, #fffbeb 0%, #fef2f2 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: 'Inter', system-ui, -apple-system, sans-serif;
+                padding: 1.5rem;
+                color: #0f172a;
+            }
+            .maint-card {
+                background: rgba(255, 255, 255, 0.96);
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(217, 119, 6, 0.25);
+                max-width: 480px;
+                width: 100%;
+                padding: 2.5rem 2rem;
+                border-radius: 24px;
+                text-align: center;
+                box-shadow: 0 25px 60px -15px rgba(217, 119, 6, 0.18);
+            }
+            .icon-box {
+                width: 76px;
+                height: 76px;
+                background: #fffbeb;
+                color: #d97706;
+                border: 2px solid #fde68a;
+                font-size: 2.1rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 20px;
+                margin: 0 auto 1.25rem;
+            }
+            .status-pill {
+                display: inline-block;
+                background: #fef2f2;
+                color: #dc2626;
+                border: 1px solid #fecaca;
+                font-size: 0.72rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                padding: 4px 12px;
+                border-radius: 999px;
+                margin-bottom: 1rem;
+            }
+            h1 {
+                font-weight: 800;
+                color: #0f172a;
+                font-size: 1.5rem;
+                margin-bottom: 0.85rem;
+            }
+            .bn-msg {
+                color: #334155;
+                font-size: 0.98rem;
+                line-height: 1.65;
+                margin-bottom: 0.85rem;
+                font-weight: 500;
+            }
+            .en-msg {
+                color: #64748b;
+                font-size: 0.82rem;
+                line-height: 1.5;
+                margin-bottom: 1.75rem;
+            }
+            .btn-refresh {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 0.75rem 1.5rem;
+                border-radius: 12px;
+                background: #0f172a;
+                color: white;
+                border: none;
+                font-weight: 700;
+                font-size: 0.9rem;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+            .btn-refresh:hover {
+                background: #1e293b;
+                transform: translateY(-1px);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="maint-card">
+            <div class="icon-box">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+            <div class="status-pill">Emergency Update</div>
+            <h1>জরুরি সিস্টেম আপডেট চলছে</h1>
+            <p class="bn-msg">
+                বর্তমানে Ontomeel POS-এ জরুরি আপডেট ও রক্ষণাবেক্ষণের কাজ চলছে। এই মুহূর্তে POS ব্যবহার করা সম্পূর্ণরূপে বন্ধ রাখা হয়েছে। অনুগ্রহ করে আপডেট শেষ হওয়া পর্যন্ত অপেক্ষা করুন।
+            </p>
+            <p class="en-msg">
+                POS access is temporarily disabled for an emergency update. Please do not use the POS until maintenance is complete.
+            </p>
+            <button class="btn-refresh" onclick="window.location.reload()">
+                <i class="fa-solid fa-rotate"></i> রিফ্রেশ করুন (Refresh)
+            </button>
+        </div>
+    </body>
+    </html>
+    <?php
+    exit;
+}
+
 // Global Auth Check
 function checkAuth($isSubPage = false) {
+    checkMaintenanceMode();
     $loginPath = $isSubPage ? '../login.php' : 'login.php';
     
     if (!isset($_SESSION['admin_id'])) {
@@ -118,6 +249,7 @@ function checkAuth($isSubPage = false) {
 
 // Check for login page (redirect to index if already logged in)
 function checkLogin() {
+    checkMaintenanceMode();
     if (isset($_SESSION['admin_id'])) {
         header("Location: index.php");
         exit;
