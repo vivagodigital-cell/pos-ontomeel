@@ -221,8 +221,8 @@ renderUserUI(true); ?>
             border-radius: 16px;
             border: 1px solid var(--border);
             box-shadow: var(--shadow-sm);
-            overflow-y: auto;
-            max-height: 820px;
+            overflow-x: auto;
+            min-height: 700px;
             position: relative;
         }
 
