@@ -42,8 +42,9 @@ renderUserUI(true); ?>
             /* Handled by global css, only adding specific overrides here */
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 0.85rem;
             max-width: 1600px;
+            padding-bottom: 2.5rem;
         }
 
         header {
@@ -217,12 +218,11 @@ renderUserUI(true); ?>
         /* Table Design */
         .order-table-container {
             background: var(--card-bg);
-            border-radius: 18px;
+            border-radius: 16px;
             border: 1px solid var(--border);
             box-shadow: var(--shadow-sm);
             overflow-y: auto;
-            max-height: calc(100vh - 330px);
-            /* Responsive height for better scroll view */
+            max-height: 820px;
             position: relative;
         }
 
@@ -252,8 +252,8 @@ renderUserUI(true); ?>
         th {
             background: #f8fafc;
             text-align: left;
-            padding: 1.25rem;
-            font-size: 0.75rem;
+            padding: 0.7rem 0.9rem;
+            font-size: 0.72rem;
             font-weight: 800;
             color: var(--text-muted);
             text-transform: uppercase;
@@ -266,16 +266,16 @@ renderUserUI(true); ?>
 
         /* Ensure first/last th maintains card radius logic if needed */
         th:first-child {
-            border-top-left-radius: 24px;
+            border-top-left-radius: 16px;
         }
 
         th:last-child {
-            border-top-right-radius: 24px;
+            border-top-right-radius: 16px;
         }
 
         td {
-            padding: 1.25rem;
-            font-size: 0.9rem;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.84rem;
             border-bottom: 1px solid #f1f5f9;
             transition: background 0.2s;
         }
