@@ -394,18 +394,23 @@ try {
         $pdo->beginTransaction();
         try {
             foreach ($data['borrowIds'] as $borrowId) {
-                // Get book_id
-                $stmt = $pdo->prepare("SELECT book_id FROM borrows WHERE id = ?");
+                // Get book_id and origin. POS borrows have no order_id and DID deduct stock.
+                // Website borrow requests carry an order_id and never touched POS/admin stock.
+                $stmt = $pdo->prepare("SELECT book_id, order_id FROM borrows WHERE id = ?");
                 $stmt->execute([$borrowId]);
-                $bookId = $stmt->fetchColumn();
+                $borrowRow = $stmt->fetch(PDO::FETCH_ASSOC);
+                $bookId = $borrowRow['book_id'] ?? null;
+                $isPosBorrow = empty($borrowRow['order_id']);
 
                 // Update borrow record
                 $stmt = $pdo->prepare("UPDATE borrows SET status = 'Returned', return_date = CURRENT_TIMESTAMP WHERE id = ?");
                 $stmt->execute([$borrowId]);
 
-                // Increase stock
-                $stmt = $pdo->prepare("UPDATE books SET stock_qty = stock_qty + 1 WHERE id = ?");
-                $stmt->execute([$bookId]);
+                // Increase stock only for POS-origin borrows
+                if ($isPosBorrow && $bookId) {
+                    $stmt = $pdo->prepare("UPDATE books SET stock_qty = stock_qty + 1 WHERE id = ?");
+                    $stmt->execute([$bookId]);
+                }
             }
             $pdo->commit();
             echo json_encode(['success' => true]);
@@ -595,18 +600,27 @@ try {
 
         $pdo->beginTransaction();
         try {
-            // Revert Stock for all destructive actions
-            $stmt = $pdo->prepare("SELECT book_id, quantity, item_type FROM order_items WHERE order_id = ?");
-            $stmt->execute([$orderId]);
-            $items = $stmt->fetchAll();
+            // Website invoices start with OM- and never deduct inventory.
+            // Only POS-origin orders may restore stock on cancel/refund.
+            $invoiceStmt = $pdo->prepare("SELECT invoice_no FROM orders WHERE id = ?");
+            $invoiceStmt->execute([$orderId]);
+            $invoiceNo = (string)$invoiceStmt->fetchColumn();
+            $isWebsiteOrder = strpos($invoiceNo, 'OM-') === 0;
 
-            foreach ($items as $item) {
-                if ($item['item_type'] === 'Book' || empty($item['item_type'])) {
-                    $stmt = $pdo->prepare("UPDATE books SET stock_qty = stock_qty + ? WHERE id = ?");
-                    $stmt->execute([$item['quantity'], $item['book_id']]);
-                } else {
-                    $stmt = $pdo->prepare("UPDATE inventory_items SET quantity = quantity + ? WHERE id = ?");
-                    $stmt->execute([$item['quantity'], $item['book_id']]);
+            if (!$isWebsiteOrder) {
+                // Revert Stock for all destructive actions
+                $stmt = $pdo->prepare("SELECT book_id, quantity, item_type FROM order_items WHERE order_id = ?");
+                $stmt->execute([$orderId]);
+                $items = $stmt->fetchAll();
+
+                foreach ($items as $item) {
+                    if ($item['item_type'] === 'Book' || empty($item['item_type'])) {
+                        $stmt = $pdo->prepare("UPDATE books SET stock_qty = stock_qty + ? WHERE id = ?");
+                        $stmt->execute([$item['quantity'], $item['book_id']]);
+                    } else {
+                        $stmt = $pdo->prepare("UPDATE inventory_items SET quantity = quantity + ? WHERE id = ?");
+                        $stmt->execute([$item['quantity'], $item['book_id']]);
+                    }
                 }
             }
 
