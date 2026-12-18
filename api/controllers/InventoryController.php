@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../shared/product_core.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.cookie_httponly', 1);
@@ -52,18 +53,36 @@ if ($action === 'migrate') {
     }
 }
 
+/**
+ * Folder where book/product images are stored. It must be the website's
+ * admin/assets/book-images/ folder so the website and POS show the same images.
+ * Set BOOK_IMAGES_DIR in .env when the website lives somewhere else on the server.
+ */
+function pos_image_dir()
+{
+    $dir = getenv('BOOK_IMAGES_DIR') ?: ($_ENV['BOOK_IMAGES_DIR'] ?? '');
+    if ($dir === '') {
+        $dir = __DIR__ . '/../../../ontomeel.com/admin/assets/book-images/';
+    }
+    return rtrim($dir, '/') . '/';
+}
+
 try {
+    pc_ensure_supplier_schema($pdo);
+
     if ($action === 'getItems') {
-        // Fetch books, joining with categories for names
-        $stmt_b = $pdo->query("SELECT b.*, COALESCE(c.name, b.item_type, 'Books') as category_name, COALESCE(c.name, b.item_type, 'Books') as item_type, 'books' as source_table 
-                               FROM books b 
+        // Books (category name from categories table)
+        $stmt_b = $pdo->query("SELECT b.*, COALESCE(c.name, b.item_type, 'Books') as category_name, COALESCE(c.name, b.item_type, 'Books') as item_type, 'books' as source_table, 'book' as product_kind
+                               FROM books b
                                LEFT JOIN categories c ON b.category_id = c.id
                                WHERE b.is_active = 1");
         $books = $stmt_b->fetchAll(PDO::FETCH_ASSOC);
 
-        // Fetch inventory items mapped to same structure, joining with categories
-        $stmt_i = $pdo->query("SELECT i.id, i.item_name as title, COALESCE(c.name, 'General') as category_name, COALESCE(c.name, 'General') as item_type, i.item_type as category_id, i.quantity as stock_qty, i.sell_price, i.unit_cost as purchase_price, i.supplier_name, i.barcode as isbn, i.is_active, '' as cover_image, '' as author, 'inventory_items' as source_table 
-                               FROM inventory_items i 
+        // Other products mapped to the same structure
+        $stmt_i = $pdo->query("SELECT i.id, i.item_name as title, COALESCE(c.name, 'General') as category_name, COALESCE(c.name, 'General') as item_type, i.item_type as category_id,
+                                      i.quantity as stock_qty, i.sell_price, i.unit_cost as purchase_price, i.supplier_id, i.supplier_name, i.barcode as isbn, i.is_active,
+                                      i.description, i.website, COALESCE(i.cover_image, '') as cover_image, '' as author, 'inventory_items' as source_table, 'item' as product_kind
+                               FROM inventory_items i
                                LEFT JOIN categories c ON i.item_type = c.id
                                WHERE i.is_active = 1");
         $items = $stmt_i->fetchAll(PDO::FETCH_ASSOC);
@@ -72,95 +91,82 @@ try {
         usort($allItems, function($a, $b) { return $b['id'] <=> $a['id']; });
 
         echo json_encode(["success" => true, "items" => $allItems]);
-    } elseif ($action === 'addItem' || $action === 'updateItem') {
-        // Read JSON body (sent by JS as application/json)
+    } elseif ($action === 'listCategories') {
+        // Tree-ordered categories; is_book = "Books" or any sub-category of it
+        echo json_encode(["success" => true, "categories" => pc_categories($pdo)]);
+    } elseif ($action === 'listSuppliers') {
+        echo json_encode(["success" => true, "suppliers" => pc_suppliers($pdo)]);
+    } elseif ($action === 'addSupplier') {
+        // Quick add from the product form's supplier dropdown
         $data = json_decode(file_get_contents('php://input'), true) ?? [];
-
-        $id            = (int)($data['id'] ?? 0);
-        $source_table  = $data['source_table'] ?? 'books';
-        $title         = trim($data['title'] ?? '');
-        $title_en      = trim($data['title_en'] ?? '');
-        $subtitle      = trim($data['subtitle'] ?? '');
-        $description   = trim($data['description'] ?? '');
-        $type          = $data['item_type'] ?? 'Books';
-        $category_id   = !empty($data['category_id']) ? (int)$data['category_id'] : null;
-        $genre         = trim($data['genre'] ?? '');
-        $language      = trim($data['language'] ?? 'Bengali');
-
-        $author        = trim($data['author'] ?? '');
-        $author_en     = trim($data['author_en'] ?? '');
-        $co_author     = trim($data['co_author'] ?? '');
-        $publisher     = trim($data['publisher'] ?? '');
-        $publish_year  = trim($data['publish_year'] ?? '');
-        $edition       = trim($data['edition'] ?? '');
-        $isbn          = trim($data['isbn'] ?? '');
-        if (empty($isbn)) {
-            $isbn = date('ymd') . str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+        $sup = pc_supplier_create($pdo, $data['name'] ?? '', $data['contact'] ?? '', 'en');
+        echo json_encode(["success" => true, "supplier" => $sup]);
+    } elseif ($action === 'downloadTemplate') {
+        pc_csv_template_download(($_GET['type'] ?? 'books') === 'items' ? 'items' : 'books');
+    } elseif ($action === 'addItem' || $action === 'updateItem') {
+        // Same fields and rules as the website admin (api/shared/product_core.php).
+        // Sent as multipart/form-data so images can be uploaded.
+        $in   = $_POST;
+        $id   = $action === 'updateItem' ? (int)($in['id'] ?? 0) : 0;
+        $kind = ($in['product_kind'] ?? 'book') === 'item' ? 'item' : 'book';
+        if ($action === 'updateItem') {
+            if ($id <= 0) throw new Exception('Invalid ID.');
+            $kind = ($in['source_table'] ?? 'books') === 'inventory_items' ? 'item' : 'book';
         }
-        $supplier_name = trim($data['supplier_name'] ?? '');
+        $dir = pos_image_dir();
+        $uploaded = [];
 
-        $format        = $data['format'] ?? '';
-        $page_count    = (int)($data['page_count'] ?? 0);
-        $book_condition= $data['book_condition'] ?? 'New';
-        $shelf_location= trim($data['shelf_location'] ?? '');
-        $rack_number   = trim($data['rack_number'] ?? '');
-        $stock         = (int)($data['stock_qty'] ?? 0);
-        $min_stock     = (int)($data['min_stock_level'] ?? 0);
-        $is_borrowable = (int)($data['is_borrowable'] ?? 1);
-        $is_suggested  = (int)($data['is_suggested'] ?? 0);
+        try {
+            if ($kind === 'book') {
+                $old = null;
+                if ($id > 0) {
+                    $st = $pdo->prepare("SELECT cover_image, photo_2, photo_3 FROM books WHERE id = ? AND is_active = 1");
+                    $st->execute([$id]);
+                    $old = $st->fetch(PDO::FETCH_ASSOC);
+                    if (!$old) throw new Exception(pc_msg('not_found', 'en'));
+                }
+                $book = pc_book_validate($pdo, $in, $id, 'en');
 
-        $price         = (float)($data['sell_price'] ?? 0.00);
-        $cost          = (float)($data['purchase_price'] ?? 0.00);
-
-        // Resolve category_id if missing but type name is present
-        if (!$category_id && !empty($type)) {
-            $getCat = $pdo->prepare("SELECT id FROM categories WHERE name = ?");
-            $getCat->execute([$type]);
-            $category_id = $getCat->fetchColumn() ?: null;
-        }
-
-        if ($action === 'addItem') {
-            if (strtolower($type) === 'books' || strtolower($type) === 'book' || $category_id == 1) { // Assuming 1 is Books
-                $stmt = $pdo->prepare("INSERT INTO books (
-                    title, title_en, subtitle, description, item_type, category_id, genre, language,
-                    author, author_en, co_author, publisher, publish_year, edition, isbn,
-                    format, page_count, book_condition, shelf_location, rack_number, stock_qty, min_stock_level, is_borrowable, is_suggested,
-                    sell_price, purchase_price, supplier_name
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-
-                $stmt->execute([
-                    $title, $title_en, $subtitle, $description, $type, $category_id, $genre, $language,
-                    $author, $author_en, $co_author, $publisher, $publish_year, $edition, $isbn,
-                    $format, $page_count, $book_condition, $shelf_location, $rack_number, $stock, $min_stock, $is_borrowable, $is_suggested,
-                    $price, $cost, $supplier_name
-                ]);
+                $images = [];
+                foreach (['cover_image' => 'cover', 'photo_2' => 'photo2', 'photo_3' => 'photo3'] as $key => $prefix) {
+                    if (isset($_FILES[$key]) && $_FILES[$key]['error'] === UPLOAD_ERR_OK) {
+                        pc_ensure_dir($dir, 'en');
+                        $images[$key] = pc_upload_image($key, $dir, $prefix);
+                        if ($images[$key]) $uploaded[] = $images[$key];
+                    }
+                }
+                $newId = pc_book_save($pdo, $book, $id, $images);
+                if ($old) {
+                    foreach ($images as $key => $name) {
+                        if ($name && $old[$key] !== $name) pc_delete_image($dir, $old[$key]);
+                    }
+                }
+                $msg = pc_msg($id ? 'book_updated' : 'book_added', 'en');
             } else {
-                $stmt = $pdo->prepare("INSERT INTO inventory_items (item_name, item_type, quantity, unit_cost, sell_price, supplier_name, barcode) VALUES (?, ?, ?, ?, ?, ?, ?)");
-                $stmt->execute([$title, $category_id, $stock, $cost, $price, $supplier_name, $isbn]);
+                $old = null;
+                if ($id > 0) {
+                    $st = $pdo->prepare("SELECT cover_image FROM inventory_items WHERE id = ? AND is_active = 1");
+                    $st->execute([$id]);
+                    $old = $st->fetch(PDO::FETCH_ASSOC);
+                    if (!$old) throw new Exception(pc_msg('not_found', 'en'));
+                }
+                $item = pc_item_validate($pdo, $in, $id, 'en');
+                $cover = null;
+                if (isset($_FILES['cover_image']) && $_FILES['cover_image']['error'] === UPLOAD_ERR_OK) {
+                    pc_ensure_dir($dir, 'en');
+                    $cover = pc_upload_image('cover_image', $dir, 'item');
+                    if ($cover) $uploaded[] = $cover;
+                }
+                $newId = pc_item_save($pdo, $item, $id, $cover);
+                if ($old && $cover && $old['cover_image'] !== $cover) pc_delete_image($dir, $old['cover_image']);
+                $msg = pc_msg($id ? 'item_updated' : 'item_added', 'en');
             }
-            echo json_encode(["success" => true, "message" => "Item added!", "id" => $pdo->lastInsertId()]);
-        } else {
-            if ($source_table === 'inventory_items') {
-                $stmt = $pdo->prepare("UPDATE inventory_items SET item_name=?, item_type=?, quantity=?, unit_cost=?, sell_price=?, supplier_name=?, barcode=? WHERE id=?");
-                $stmt->execute([$title, $category_id, $stock, $cost, $price, $supplier_name, $isbn, $id]);
-            } else {
-                $stmt = $pdo->prepare("UPDATE books SET
-                    title=?, title_en=?, subtitle=?, description=?, item_type=?, category_id=?, genre=?, language=?,
-                    author=?, author_en=?, co_author=?, publisher=?, publish_year=?, edition=?, isbn=?,
-                    format=?, page_count=?, book_condition=?, shelf_location=?, rack_number=?, stock_qty=?, min_stock_level=?, is_borrowable=?, is_suggested=?,
-                    sell_price=?, purchase_price=?, supplier_name=?
-                    WHERE id=?");
-
-                $stmt->execute([
-                    $title, $title_en, $subtitle, $description, $type, $category_id, $genre, $language,
-                    $author, $author_en, $co_author, $publisher, $publish_year, $edition, $isbn,
-                    $format, $page_count, $book_condition, $shelf_location, $rack_number, $stock, $min_stock, $is_borrowable, $is_suggested,
-                    $price, $cost, $supplier_name,
-                    $id
-                ]);
-            }
-            echo json_encode(["success" => true, "message" => "Item updated!"]);
+        } catch (Exception $e) {
+            foreach ($uploaded as $f) pc_delete_image($dir, $f);
+            echo json_encode(["success" => false, "error" => $e->getMessage()]);
+            exit;
         }
+        echo json_encode(["success" => true, "message" => $msg, "id" => $newId]);
     } elseif ($action === 'deleteItem') {
         $data = json_decode(file_get_contents('php://input'), true);
         $id = (int) ($data['id'] ?? 0);

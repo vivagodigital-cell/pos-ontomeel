@@ -283,6 +283,99 @@
                 transform: translateX(0);
             }
         }
+
+        /* ---------- Purchase Record modal ---------- */
+        #purchaseRecordModal { align-items: flex-start; }
+        .pur-modal {
+            width: 980px !important; max-width: 100% !important; margin: 0 auto !important;
+            display: flex; flex-direction: column;
+            max-height: calc(100vh - 4rem); align-self: flex-start;
+        }
+        .pur-head {
+            padding: 18px 24px; border-bottom: 1px solid #f1f5f9;
+            display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+        }
+        .pur-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-header); display: flex; gap: 10px; align-items: center; }
+        .pur-close {
+            border: none; background: #f1f5f9; cursor: pointer; font-size: 1.3rem; line-height: 1;
+            width: 36px; height: 36px; border-radius: 10px; color: #64748b;
+        }
+        .pur-close:hover { background: #e2e8f0; color: #1e293b; }
+        .pur-body { padding: 20px 24px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 18px; }
+        .pur-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .pur-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .pur-field label {
+            font-size: 0.7rem; font-weight: 800; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.4px;
+        }
+        .pur-req { color: #ef4444; }
+        .pur-modal .checkout-input {
+            height: 42px; padding: 0 12px; border-radius: 10px; font-size: 0.88rem;
+            font-family: inherit; color: var(--text-header); box-sizing: border-box;
+        }
+        .pur-modal .checkout-input:focus { border-color: var(--primary-blue); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .pur-items { background: #f8fafc; border: 1px solid var(--border-light); border-radius: 14px; padding: 14px 16px; }
+        .pur-items-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .pur-items-head h3 { margin: 0; font-size: 0.9rem; font-weight: 800; color: var(--text-header); }
+        .pur-add-btn {
+            border: 1px solid var(--primary-blue); color: var(--primary-blue); background: #fff;
+            padding: 7px 12px; border-radius: 9px; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+        .pur-add-btn:hover { background: var(--primary-blue-soft); }
+        .pur-table-wrap { max-height: 300px; overflow: auto; }
+        .pur-table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; }
+        .pur-table th {
+            text-align: left; font-size: 0.66rem; font-weight: 800; color: var(--text-muted);
+            text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid var(--border-light);
+            position: sticky; top: 0; background: #f8fafc; z-index: 1;
+        }
+        .pur-table td { padding: 5px 4px; border-bottom: none; vertical-align: middle; }
+        .pur-table tr:hover td { background: transparent; }
+        .pur-table .checkout-input { height: 38px; font-size: 0.85rem; background: #fff; }
+        .pur-table .col-author { width: 20%; }
+        .pur-table .col-isbn { width: 20%; }
+        .pur-table .col-cost { width: 12%; }
+        .pur-table .col-qty { width: 9%; }
+        .pur-table .col-line { width: 12%; text-align: right; }
+        .pur-table .col-del { width: 44px; }
+        .pur-line-total { text-align: right; font-weight: 700; font-size: 0.85rem; color: var(--text-header); white-space: nowrap; padding-right: 6px !important; }
+        .pur-del {
+            width: 34px; height: 34px; border-radius: 8px; border: none; background: #fef2f2;
+            color: #ef4444; cursor: pointer;
+        }
+        .pur-del:hover { background: #fee2e2; }
+        .pur-check {
+            display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer;
+            background: #f8fafc; border: 1px solid var(--border-light); border-radius: 12px; align-self: flex-start;
+        }
+        .pur-check input { width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary-blue); }
+        .pur-check strong { display: block; font-size: 0.85rem; color: var(--text-header); }
+        .pur-check small { display: block; font-size: 0.72rem; color: var(--text-muted); }
+        .pur-foot {
+            flex-shrink: 0; border-top: 1px solid #f1f5f9; padding: 14px 24px; background: #fff;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        }
+        .pur-totals { display: flex; gap: 24px; }
+        .pur-totals span { display: block; font-size: 0.66rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+        .pur-totals strong { font-size: 1.25rem; font-weight: 800; color: var(--text-header); }
+        .pur-totals .pur-due { color: #dc2626; }
+        .pur-totals .pur-due.zero { color: #16a34a; }
+        .pur-actions { display: flex; gap: 10px; }
+        .pur-btn-ghost, .pur-btn-primary {
+            height: 42px; padding: 0 18px; border-radius: 10px; border: none; font-weight: 700;
+            font-size: 0.88rem; cursor: pointer; font-family: inherit;
+        }
+        .pur-btn-ghost { background: #f1f5f9; color: #64748b; }
+        .pur-btn-ghost:hover { background: #e2e8f0; }
+        .pur-btn-primary { background: var(--primary-blue); color: #fff; padding: 0 22px; }
+        .pur-btn-primary:hover { filter: brightness(0.95); }
+        @media (max-width: 768px) {
+            .pur-modal { max-height: none; }
+            .pur-grid-3 { grid-template-columns: 1fr; }
+            .pur-foot { position: sticky; bottom: 0; }
+            .pur-actions { width: 100%; }
+            .pur-actions button { flex: 1; }
+        }
     </style>
     
 </head>
@@ -290,6 +383,7 @@
 <body>
 
     <script src="../assets/sidebar.js?v=2.3"></script>
+    <script src="../assets/supplier-picker.js?v=1.0"></script>
 
     <div class="main-wrapper">
         <header>
@@ -467,53 +561,51 @@
 
     <!-- Purchase Record Modal -->
     <div class="modal-overlay" id="purchaseRecordModal">
-        <div class="modal-content" style="width: 850px; max-width: 95%;">
-            <div
-                style="padding: 1.5rem; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
-                <h2 id="purModalTitle" style="margin:0; font-size:1.35rem; font-weight: 800; color: var(--text-header);"><i class="fa-solid fa-cart-shopping"></i> Purchase Record</h2>
-                <button onclick="closeModal('purchaseRecordModal')"
-                    style="border:none; background: #f1f5f9; cursor:pointer; font-size:1.2rem; padding: 8px 12px; border-radius: 12px; color: #94a3b8;">&times;</button>
+        <div class="modal-content pur-modal">
+            <div class="pur-head">
+                <h2 id="purModalTitle"><i class="fa-solid fa-cart-shopping"></i> Purchase Record</h2>
+                <button type="button" class="pur-close" onclick="closeModal('purchaseRecordModal')" title="Close">&times;</button>
             </div>
-            
-            <div style="padding: 2rem;">
+
+            <div class="pur-body">
                 <input type="hidden" id="purId">
-                <div class="modal-grid-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px;">
-                    <div class="input-group">
-                        <label style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Supplier Name *</label>
-                        <select id="purSupplier" class="checkout-input">
-                            <option value="">Select Supplier</option>
-                        </select>
+
+                <div class="pur-grid-3">
+                    <div class="pur-field">
+                        <label>Supplier <span class="pur-req">*</span></label>
+                        <input type="hidden" id="purSupplier" value="">
+                        <input type="text" id="purSupplierName" class="checkout-input" placeholder="Search supplier…">
                     </div>
-                    <div class="input-group">
-                        <label style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Purchase Category</label>
+                    <div class="pur-field">
+                        <label>Purchase Category <span class="pur-req">*</span></label>
                         <select id="purCategory" class="checkout-input" onchange="handleCategoryChange()">
                             <option value="">Loading...</option>
                         </select>
                     </div>
-                    <div class="input-group">
-                        <label style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Purchase Date</label>
+                    <div class="pur-field">
+                        <label>Purchase Date</label>
                         <input type="date" id="purDate" class="checkout-input">
                     </div>
                 </div>
 
-
-                <div style="background: #f8fafc; border-radius: 20px; border: 1px solid var(--border-light); padding: 1.5rem; margin-bottom: 25px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
-                        <h3 style="font-size: 0.95rem; font-weight: 800; color: var(--text-header); margin: 0;">Items List</h3>
-                        <button type="button" onclick="addPurchaseItemRow()" class="nav-link" style="padding: 6px 12px; font-size: 0.75rem; border: 1px solid var(--primary-blue); color: var(--primary-blue); background: var(--primary-blue-soft);">
-                            <i class="fa-solid fa-plus-circle"></i> Add More Item
+                <div class="pur-items">
+                    <div class="pur-items-head">
+                        <h3>Items</h3>
+                        <button type="button" onclick="addPurchaseItemRow()" class="pur-add-btn">
+                            <i class="fa-solid fa-plus"></i> Add Item
                         </button>
                     </div>
-                    <div style="max-height: 250px; overflow-y: auto; overflow-x: auto;">
-                        <table style="width: 100%; min-width: 600px;" id="purchaseItemsTable">
+                    <div class="pur-table-wrap">
+                        <table id="purchaseItemsTable" class="pur-table">
                             <thead>
-                                <tr style="text-align: left; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">
-                                    <th style="padding: 10px; width: 30%;">Item Name / Title</th>
-                                    <th id="authorHeader" style="padding: 10px; width: 20%; display: none;">Author</th>
-                                    <th style="padding: 10px; width: 20%;">ISBN/SKU/Barcode</th>
-                                    <th style="padding: 10px; width: 10%;">Unit Cost</th>
-                                    <th style="padding: 10px; width: 10%;">Qty</th>
-                                    <th style="padding: 10px; width: 10%;"></th>
+                                <tr>
+                                    <th class="col-name">Item Name / Title</th>
+                                    <th id="authorHeader" class="col-author" style="display: none;">Author</th>
+                                    <th class="col-isbn">ISBN / SKU / Barcode</th>
+                                    <th class="col-cost">Unit Cost</th>
+                                    <th class="col-qty">Qty</th>
+                                    <th class="col-line">Total</th>
+                                    <th class="col-del"></th>
                                 </tr>
                             </thead>
                             <tbody id="purchaseItemsBody">
@@ -523,42 +615,49 @@
                     </div>
                 </div>
 
-
-                <div class="modal-grid-2-1" style="display: grid; grid-template-columns: 2fr 1fr; gap: 40px; align-items: end;">
-                    <div class="modal-grid-2" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
-
-                        <div class="input-group">
-                            <label style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Payment Method</label>
-                            <select id="purPayMethod" class="checkout-input">
-                                <option value="Cash">Cash</option>
-                                <option value="Bank">Bank Transfer</option>
-                                <option value="Mobile">Mobile Banking (Bkash/Nagad)</option>
-                                <option value="Due">Due / Credits</option>
-                            </select>
-                        </div>
-                        <div class="input-group">
-                            <label style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Paid Amount</label>
-                            <input type="number" id="purPaid" class="checkout-input" value="0">
-                        </div>
-                        <div class="input-group" style="grid-column: span 1;">
-                            <label style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Observation / Note</label>
-                            <input type="text" id="purNote" class="checkout-input" placeholder="Any order details or reference numbers...">
-                        </div>
-                        <div class="input-group" style="grid-column: span 1; flex-direction: row; align-items: center; gap: 10px; padding-top: 25px;">
-                            <input type="checkbox" id="purUpdateStock" checked style="width: 20px; height: 20px; cursor: pointer;">
-                            <label for="purUpdateStock" style="font-size: 0.85rem; font-weight: 700; color: var(--text-header); cursor: pointer;">Update Inventory Stock</label>
-                        </div>
+                <div class="pur-grid-3">
+                    <div class="pur-field">
+                        <label>Payment Method</label>
+                        <select id="purPayMethod" class="checkout-input">
+                            <option value="Cash">Cash</option>
+                            <option value="Bank">Bank Transfer</option>
+                            <option value="Mobile">Mobile Banking (Bkash/Nagad)</option>
+                            <option value="Due">Due / Credits</option>
+                        </select>
                     </div>
-
-                    <div style="background: var(--text-header); color: white; padding: 1.5rem; border-radius: 20px; text-align: right;">
-                        <div style="font-size: 0.7rem; font-weight: 800; opacity: 0.7; margin-bottom: 5px; text-transform: uppercase;">Total Purchase Amount</div>
-                        <div id="purTotalDisplay" style="font-size: 1.75rem; font-weight: 800; font-family: 'Inter', sans-serif;">BDT 0.00</div>
+                    <div class="pur-field">
+                        <label>Paid Amount (BDT)</label>
+                        <input type="number" id="purPaid" class="checkout-input" value="0" min="0" step="any" oninput="calculatePurchaseTotal()">
+                    </div>
+                    <div class="pur-field">
+                        <label>Note / Reference</label>
+                        <input type="text" id="purNote" class="checkout-input" placeholder="Invoice no, order details…">
                     </div>
                 </div>
 
-                <div style="margin-top: 2rem; display: flex; gap: 15px; flex-wrap: wrap;">
-                    <button type="button" onclick="closeModal('purchaseRecordModal')" class="nav-link" style="flex: 1; min-width: 120px; justify-content: center; background: #f1f5f9; color: var(--text-muted); border: none;">Discard</button>
-                    <button type="button" onclick="savePurchaseRecord()" id="btnSavePurchase" class="nav-link active" style="flex: 2; min-width: 200px; justify-content: center; padding: 12px; font-weight: 800;">
+                <label class="pur-check" for="purUpdateStock">
+                    <input type="checkbox" id="purUpdateStock" checked>
+                    <span>
+                        <strong>Update Inventory Stock</strong>
+                        <small>Add these quantities to book / product stock</small>
+                    </span>
+                </label>
+            </div>
+
+            <div class="pur-foot">
+                <div class="pur-totals">
+                    <div>
+                        <span>Total</span>
+                        <strong id="purTotalDisplay">BDT 0.00</strong>
+                    </div>
+                    <div>
+                        <span>Due</span>
+                        <strong id="purDueDisplay" class="pur-due">BDT 0.00</strong>
+                    </div>
+                </div>
+                <div class="pur-actions">
+                    <button type="button" onclick="closeModal('purchaseRecordModal')" class="pur-btn-ghost">Discard</button>
+                    <button type="button" onclick="savePurchaseRecord()" id="btnSavePurchase" class="pur-btn-primary">
                         <i class="fa-solid fa-save"></i> Save Purchase Record
                     </button>
                 </div>
@@ -901,6 +1000,8 @@
             if (data.success) {
                 showToast("Supplier deleted successfully");
                 fetchSuppliers();
+            } else {
+                alert(data.error || data.message || 'Could not delete supplier.');
             }
         }
 
@@ -1154,19 +1255,23 @@
             renderPurchaseRecords();
         }
 
+        // Supplier search + dropdown (shared component, same as product forms)
+        let purSupplierPicker = null;
         async function loadSuppliersForPurchase() {
-            const res = await fetch('../../api/controllers/SupplierController.php?action=listSuppliers');
-            const data = await res.json();
-            if (data.success) {
-                const select = document.getElementById('purSupplier');
-                // Keep the first option
-                select.innerHTML = '<option value="">Select Supplier</option>';
-                data.suppliers.forEach(s => {
-                    const opt = document.createElement('option');
-                    opt.value = s.id;
-                    opt.textContent = s.name;
-                    select.appendChild(opt);
+            if (!purSupplierPicker) {
+                purSupplierPicker = SupplierPicker.attach({
+                    input: document.getElementById('purSupplierName'),
+                    hidden: document.getElementById('purSupplier'),
+                    listUrl: '../../api/controllers/SupplierController.php?action=listSuppliers',
+                    addUrl: '../../api/controllers/InventoryController.php?action=addSupplier',
+                    lang: 'en'
                 });
+                // A supplier added from the dropdown should also show in the supplier list
+                document.getElementById('purSupplierName').addEventListener('change', () => {
+                    if (typeof fetchSuppliers === 'function') fetchSuppliers();
+                });
+            } else {
+                await purSupplierPicker.reload();
             }
         }
 
@@ -1201,12 +1306,13 @@
             const authorStyle = showAuthor ? '' : 'display: none;';
             const row = `
                 <tr id="${rowId}">
-                    <td style="padding: 5px;"><input type="text" class="checkout-input pur-item-name" placeholder="Item/Book Name" style="padding: 8px 12px; font-size: 0.85rem;"></td>
-                    <td class="author-cell" style="padding: 5px; ${authorStyle}"><input type="text" class="checkout-input pur-item-author" placeholder="Author Name" style="padding: 8px 12px; font-size: 0.85rem;"></td>
-                    <td style="padding: 5px;"><input type="text" class="checkout-input pur-item-isbn" oninput="findItemBySku(this)" placeholder="123456" style="padding: 8px 12px; font-size: 0.85rem;"></td>
-                    <td style="padding: 5px;"><input type="number" class="checkout-input pur-item-cost" onkeyup="calculatePurchaseTotal()" placeholder="0.00" style="padding: 8px 12px; font-size: 0.85rem;"></td>
-                    <td style="padding: 5px;"><input type="number" class="checkout-input pur-item-qty" onkeyup="calculatePurchaseTotal()" value="1" min="1" style="padding: 8px 12px; font-size: 0.85rem;"></td>
-                    <td style="padding: 5px; text-align: center;"><button type="button" onclick="removePurchaseItemRow('${rowId}')" style="background:none; border:none; color:#ef4444; cursor:pointer;"><i class="fa-solid fa-trash"></i></button></td>
+                    <td><input type="text" class="checkout-input pur-item-name" placeholder="Item / book name"></td>
+                    <td class="author-cell" style="${authorStyle}"><input type="text" class="checkout-input pur-item-author" placeholder="Author"></td>
+                    <td><input type="text" class="checkout-input pur-item-isbn" oninput="findItemBySku(this)" placeholder="Scan or type"></td>
+                    <td><input type="number" class="checkout-input pur-item-cost" oninput="calculatePurchaseTotal()" placeholder="0.00" min="0" step="any"></td>
+                    <td><input type="number" class="checkout-input pur-item-qty" oninput="calculatePurchaseTotal()" value="1" min="1"></td>
+                    <td class="pur-line-total">0.00</td>
+                    <td style="text-align: center;"><button type="button" class="pur-del" onclick="removePurchaseItemRow('${rowId}')" title="Remove"><i class="fa-solid fa-trash"></i></button></td>
                 </tr>
             `;
             body.insertAdjacentHTML('beforeend', row);
@@ -1251,8 +1357,15 @@
                 const cost = parseFloat(row.querySelector('.pur-item-cost').value) || 0;
                 const qty = parseInt(row.querySelector('.pur-item-qty').value) || 0;
                 total += cost * qty;
+                const lineCell = row.querySelector('.pur-line-total');
+                if (lineCell) lineCell.innerText = (cost * qty).toFixed(2);
             });
             document.getElementById('purTotalDisplay').innerText = "BDT " + total.toFixed(2);
+            const paid = parseFloat(document.getElementById('purPaid').value) || 0;
+            const due = Math.max(0, total - paid);
+            const dueEl = document.getElementById('purDueDisplay');
+            dueEl.innerText = "BDT " + due.toFixed(2);
+            dueEl.classList.toggle('zero', due === 0);
             // Default: Paid amount equals total unless manually edited
             // document.getElementById('purPaid').value = total.toFixed(2);
         }
@@ -1285,6 +1398,14 @@
                 return;
             }
 
+            const supErr = purSupplierPicker ? purSupplierPicker.validate() : null;
+            if (supErr) { alert(supErr); return; }
+            if (!document.getElementById('purSupplier').value) {
+                alert('Please select a supplier.');
+                document.getElementById('purSupplierName').focus();
+                return;
+            }
+
             const payload = {
                 id: document.getElementById('purId').value || null,
                 supplier_id: document.getElementById('purSupplier').value,
@@ -1314,7 +1435,7 @@
 
         function openPurchaseModal() {
             document.getElementById('purId').value = '';
-            document.getElementById('purSupplier').value = '';
+            if (purSupplierPicker) purSupplierPicker.reset();
             document.getElementById('purCategory').value = '';
             document.getElementById('purDate').valueAsDate = new Date();
             document.getElementById('purPayMethod').value = 'Cash';
@@ -1381,7 +1502,7 @@
                 const items = data.items;
 
                 document.getElementById('purId').value = p.id;
-                document.getElementById('purSupplier').value = p.supplier_id || '';
+                if (purSupplierPicker) purSupplierPicker.setValue(p.supplier_id || '', p.supplier_name || '');
                 document.getElementById('purCategory').value = p.category;
                 handleCategoryChange();
                 document.getElementById('purDate').value = p.purchase_date;
@@ -1440,7 +1561,12 @@
             const res = await fetch('../../api/controllers/SupplierController.php?action=saveSupplier', {
                 method: 'POST', body: JSON.stringify(payload)
             });
-            if ((await res.json()).success) {
+            const saveData = await res.json();
+            if (!saveData.success) {
+                alert(saveData.error || saveData.message || 'Could not save supplier.');
+                return;
+            }
+            {
                 showToast(payload.id ? "Supplier updated!" : "Supplier saved!");
                 closeModal('supplierModal');
                 // Reset form

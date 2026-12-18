@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../shared/product_core.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.cookie_httponly', 1);
@@ -15,12 +16,20 @@ if (!isset($_SESSION['admin_id'])) {
     exit;
 }
 
-header('Content-Type: application/json');
-
 /**
  * Product Import Controller
- * Allows bulk import of products/books from CSV.
+ * Bulk import of books (import_type=books) or other products (import_type=items) from CSV.
+ * Uses the same templates and rules as the website admin (api/shared/product_core.php).
+ *
+ * GET  ?action=template&type=books|items  -> download CSV template
+ * POST csv_file + import_type             -> import
  */
+
+if (($_GET['action'] ?? '') === 'template') {
+    pc_csv_template_download(($_GET['type'] ?? 'books') === 'items' ? 'items' : 'books');
+}
+
+header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['success' => false, 'message' => 'Only POST allowed']);
@@ -32,96 +41,26 @@ if (!isset($_FILES['csv_file']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_O
     exit;
 }
 
-$file = $_FILES['csv_file']['tmp_name'];
-$handle = fopen($file, 'r');
-
-if (!$handle) {
-    echo json_encode(['success' => false, 'message' => 'Failed to open file']);
+$ext = strtolower(pathinfo($_FILES['csv_file']['name'], PATHINFO_EXTENSION));
+if ($ext !== 'csv' && $ext !== 'txt') {
+    echo json_encode(['success' => false, 'message' => 'Only .csv files are supported.']);
     exit;
 }
 
-// Read header
-$header = fgetcsv($handle);
-
-// Clean BOM and whitespace from headers
-if ($header) {
-    $header[0] = preg_replace('/^[\xEF\xBB\xBF\xFF\xFE]*/', '', $header[0]);
-    $header = array_map('trim', $header);
+// Same image folder as the website (see pos_image_dir() in InventoryController.php)
+$imageDir = getenv('BOOK_IMAGES_DIR') ?: ($_ENV['BOOK_IMAGES_DIR'] ?? '');
+if ($imageDir === '') {
+    $imageDir = __DIR__ . '/../../../ontomeel.com/admin/assets/book-images/';
+}
+$imageDir = rtrim($imageDir, '/') . '/';
+if (!is_dir($imageDir)) {
+    @mkdir($imageDir, 0775, true); // image columns are skipped when the folder is not writable
 }
 
-$headerMap = array_flip($header ?: []);
-
-if (!isset($headerMap['name'])) {
-    echo json_encode(['success' => false, 'message' => "Missing required CSV header: 'name'. Found headers: " . implode(', ', $header ?: [])]);
-    fclose($handle);
-    exit;
-}
-
-$count = 0;
-$skipped = 0;
-$errors = [];
-$rowIndex = 1; // Starting after header
-
-// Increase time limit for large files
-set_time_limit(600);
+$type = ($_POST['import_type'] ?? 'books') === 'items' ? 'items' : 'books';
 
 try {
-    // Prepared statements for both tables
-    $stmtBook = $pdo->prepare("INSERT INTO books (
-        title, isbn, sell_price, purchase_price, stock_qty, author, min_stock_level, item_type, genre, is_active
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'Books', ?, 1)");
-
-    $stmtItem = $pdo->prepare("INSERT INTO inventory_items (
-        item_name, barcode, sell_price, unit_cost, quantity, item_type, is_active
-    ) VALUES (?, ?, ?, ?, ?, ?, 1)");
-
-    while (($row = fgetcsv($handle)) !== false) {
-        $rowIndex++;
-        $name = trim($row[$headerMap['name']] ?? '');
-        
-        if (empty($name)) {
-            $errors[] = "Row $rowIndex: Missing product name";
-            continue;
-        }
-
-        // Optional fields with defaults
-        $category = isset($headerMap['category']) ? trim($row[$headerMap['category']] ?? '') : 'General';
-        $barcode = isset($headerMap['barcode']) ? trim($row[$headerMap['barcode']] ?? '') : '';
-        $sellPrice = isset($headerMap['selling_price']) ? (float)($row[$headerMap['selling_price']] ?? 0) : 0.00;
-        $purchasePrice = isset($headerMap['purchase_price']) ? (float)($row[$headerMap['purchase_price']] ?? 0) : 0.00;
-        $stockQty = isset($headerMap['opening_stock_qty']) ? (int)($row[$headerMap['opening_stock_qty']] ?? 0) : 0;
-        
-        $alertQty = isset($headerMap['alert_quantity']) ? (int)($row[$headerMap['alert_quantity']] ?? 0) : 0;
-        $author = isset($headerMap['author']) ? trim($row[$headerMap['author']] ?? '') : '';
-        $subcategory = isset($headerMap['subcategory']) ? trim($row[$headerMap['subcategory']] ?? '') : '';
-
-        try {
-            $isBook = (strtolower($category) === 'book' || strtolower($category) === 'books');
-            
-            if ($isBook) {
-                $stmtBook->execute([$name, $barcode, $sellPrice, $purchasePrice, $stockQty, $author, $alertQty, $subcategory]);
-            } else {
-                $stmtItem->execute([$name, $barcode, $sellPrice, $purchasePrice, $stockQty, $category]);
-            }
-            $count++;
-        } catch (PDOException $e) {
-            if ($e->getCode() == 23000) {
-                $skipped++;
-            } else {
-                $errors[] = "Row $rowIndex ($name): " . $e->getMessage();
-            }
-        }
-    }
-
-    echo json_encode([
-        'success' => true,
-        'count' => $count,
-        'skipped' => $skipped,
-        'errors' => $errors
-    ]);
-
+    echo json_encode(pc_csv_import($pdo, $_FILES['csv_file']['tmp_name'], $type, $imageDir, 'en'));
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-} finally {
-    fclose($handle);
 }

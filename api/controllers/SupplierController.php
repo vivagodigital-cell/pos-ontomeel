@@ -1,6 +1,7 @@
 <?php
 // api/controllers/SupplierController.php
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../shared/product_core.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.cookie_httponly', 1);
@@ -18,6 +19,13 @@ if (!isset($_SESSION['admin_id'])) {
 
 header('Content-Type: application/json');
 
+// books.supplier_id is added on first run (DDL must run outside any transaction)
+try {
+    pc_ensure_supplier_schema($pdo);
+} catch (Exception $e) {
+    error_log('Supplier schema check failed: ' . $e->getMessage());
+}
+
 $action = $_GET['action'] ?? '';
 
 try {
@@ -33,8 +41,16 @@ try {
         $email = trim($data['email'] ?? '');
         $address = trim($data['address'] ?? '');
 
+        $name = trim(preg_replace('/\s+/u', ' ', $name));
         if (empty($name))
             throw new Exception("Supplier name is required.");
+
+        // Same name twice splits one supplier's books, purchases and due into two records
+        $dup = $pdo->prepare("SELECT id FROM suppliers WHERE LOWER(TRIM(name)) = LOWER(?) AND id != ? LIMIT 1");
+        $dup->execute([$name, (int)$id]);
+        if ($dup->fetchColumn()) {
+            throw new Exception("A supplier named \"$name\" already exists.");
+        }
 
         if ($id) {
             $oldStmt = $pdo->prepare("SELECT name FROM suppliers WHERE id = ?");
@@ -46,6 +62,8 @@ try {
 
             // Keep purchases, books, and inventory in sync
             $pdo->prepare("UPDATE purchases SET supplier_name = ? WHERE supplier_id = ?")->execute([$name, $id]);
+            $pdo->prepare("UPDATE books SET supplier_name = ? WHERE supplier_id = ?")->execute([$name, $id]);
+            $pdo->prepare("UPDATE inventory_items SET supplier_name = ? WHERE supplier_id = ?")->execute([$name, $id]);
             if (!empty($oldName) && $oldName !== $name) {
                 $pdo->prepare("UPDATE purchases SET supplier_name = ? WHERE supplier_name = ?")->execute([$name, $oldName]);
                 $pdo->prepare("UPDATE books SET supplier_name = ? WHERE supplier_name = ?")->execute([$name, $oldName]);
@@ -54,12 +72,41 @@ try {
         } else {
             $stmt = $pdo->prepare("INSERT INTO suppliers (name, contact, email, address) VALUES (?, ?, ?, ?)");
             $stmt->execute([$name, $contact, $email, $address]);
+            $id = (int)$pdo->lastInsertId();
+            // Link products that already carry this exact supplier name
+            pc_link_suppliers_by_name($pdo);
         }
-        echo json_encode(['success' => true]);
+        echo json_encode(['success' => true, 'id' => (int)$id, 'name' => $name]);
     }
     elseif ($action === 'deleteSupplier') {
         $id = $_GET['id'] ?? null;
         if (!$id) throw new Exception("ID required.");
+        $id = (int)$id;
+
+        $sup = $pdo->prepare("SELECT name, total_due FROM suppliers WHERE id = ?");
+        $sup->execute([$id]);
+        $supRow = $sup->fetch();
+        if (!$supRow) throw new Exception("Supplier not found.");
+
+        $count = function ($sql, array $params) use ($pdo) {
+            $st = $pdo->prepare($sql);
+            $st->execute($params);
+            return (int)$st->fetchColumn();
+        };
+        $reasons = [];
+        $n = $count("SELECT COUNT(*) FROM purchases WHERE supplier_id = ?", [$id]);
+        if ($n) $reasons[] = "$n purchase(s)";
+        $n = $count("SELECT COUNT(*) FROM supplier_payments WHERE supplier_id = ?", [$id]);
+        if ($n) $reasons[] = "$n payment(s)";
+        if (abs((float)$supRow['total_due']) >= 0.01) $reasons[] = "due BDT " . number_format((float)$supRow['total_due'], 2);
+        $n = $count("SELECT COUNT(*) FROM books WHERE is_active = 1 AND (supplier_id = ? OR supplier_name = ?)", [$id, $supRow['name']]);
+        if ($n) $reasons[] = "$n book(s)";
+        $n = $count("SELECT COUNT(*) FROM inventory_items WHERE is_active = 1 AND (supplier_id = ? OR supplier_name = ?)", [$id, $supRow['name']]);
+        if ($n) $reasons[] = "$n product(s)";
+        if ($reasons) {
+            throw new Exception("Cannot delete \"{$supRow['name']}\": it has " . implode(', ', $reasons) . ". Its history must stay linked.");
+        }
+
         $stmt = $pdo->prepare("DELETE FROM suppliers WHERE id = ?");
         $stmt->execute([$id]);
         echo json_encode(['success' => true]);
@@ -196,6 +243,12 @@ try {
 
         $booksWhere = "b.supplier_name IN ($namePlaceholders)";
         $invWhere = "i.supplier_name IN ($namePlaceholders)";
+        $linkParams = $allNames;
+        if ($id) {
+            $booksWhere = "(b.supplier_id = ? OR b.supplier_name IN ($namePlaceholders))";
+            $invWhere = "(i.supplier_id = ? OR i.supplier_name IN ($namePlaceholders))";
+            $linkParams = array_merge([$id], $allNames);
+        }
 
         $sql = "SELECT title, author, category_name, purchase_price, purchased_qty, stock_qty, total_value FROM (
                     -- 1. Items from Purchase History
@@ -261,9 +314,9 @@ try {
         
         $params = array_merge(
             $purchaseParams,
-            $allNames,
+            $linkParams,
             $purchaseParams,
-            $allNames,
+            $linkParams,
             $purchaseParams
         );
 
@@ -310,13 +363,13 @@ try {
             if ($existing) {
                 // Update existing
                 $newQty = $existing['stock_qty'] + $qty;
-                $stmt = $pdo->prepare("UPDATE books SET stock_qty = ?, purchase_price = ?, sell_price = ?, supplier_name = ? WHERE id = ?");
-                $stmt->execute([$newQty, $cost, $sale, $supplier['name'], $existing['id']]);
+                $stmt = $pdo->prepare("UPDATE books SET stock_qty = ?, purchase_price = ?, sell_price = ?, supplier_id = ?, supplier_name = ? WHERE id = ?");
+                $stmt->execute([$newQty, $cost, $sale, $supplierId, $supplier['name'], $existing['id']]);
             }
             else {
                 // Insert new book into books table
-                $stmt = $pdo->prepare("INSERT INTO books (title, author, isbn, stock_qty, purchase_price, sell_price, supplier_name, item_type, category_id) VALUES (?, ?, ?, ?, ?, ?, ?, 'Book', ?)");
-                $stmt->execute([$title, $author, $isbn, $qty, $cost, $sale, $supplier['name'], $category_id]);
+                $stmt = $pdo->prepare("INSERT INTO books (title, author, isbn, stock_qty, purchase_price, sell_price, supplier_id, supplier_name, item_type, category_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Book', ?)");
+                $stmt->execute([$title, $author, $isbn, $qty, $cost, $sale, $supplierId, $supplier['name'], $category_id]);
             }
 
             // 3. Create a Purchase Record for History
@@ -619,15 +672,15 @@ try {
                         if ($existing) {
                             $newQty = $existing['stock_qty'] + $p_qty;
                             if (!empty($p_author)) {
-                                $pdo->prepare("UPDATE books SET stock_qty = ?, purchase_price = ?, author = ?, supplier_name = ?, item_type = ?, category_id = ? WHERE id = ?")
-                                    ->execute([$newQty, $p_cost, $p_author, $supplierName, $category, $category_id, $existing['id']]);
+                                $pdo->prepare("UPDATE books SET stock_qty = ?, purchase_price = ?, author = ?, supplier_id = ?, supplier_name = ?, item_type = ?, category_id = ? WHERE id = ?")
+                                    ->execute([$newQty, $p_cost, $p_author, $supplierId, $supplierName, $category, $category_id, $existing['id']]);
                             } else {
-                                $pdo->prepare("UPDATE books SET stock_qty = ?, purchase_price = ?, supplier_name = ?, item_type = ?, category_id = ? WHERE id = ?")
-                                    ->execute([$newQty, $p_cost, $supplierName, $category, $category_id, $existing['id']]);
+                                $pdo->prepare("UPDATE books SET stock_qty = ?, purchase_price = ?, supplier_id = ?, supplier_name = ?, item_type = ?, category_id = ? WHERE id = ?")
+                                    ->execute([$newQty, $p_cost, $supplierId, $supplierName, $category, $category_id, $existing['id']]);
                             }
                         } else {
-                            $pdo->prepare("INSERT INTO books (title, author, isbn, item_type, category_id, stock_qty, purchase_price, sell_price, supplier_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-                                ->execute([$p_name, $p_author ?: null, $p_isbn, $category, $category_id, $p_qty, $p_cost, $p_cost, $supplierName]);
+                            $pdo->prepare("INSERT INTO books (title, author, isbn, item_type, category_id, stock_qty, purchase_price, sell_price, supplier_id, supplier_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                                ->execute([$p_name, $p_author ?: null, $p_isbn, $category, $category_id, $p_qty, $p_cost, $p_cost, $supplierId, $supplierName]);
                         }
                     } else {
                         $check = $pdo->prepare("SELECT id, quantity FROM inventory_items WHERE item_name = ?");

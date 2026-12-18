@@ -127,6 +127,21 @@
             border-bottom: none;
         }
 
+        .type-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+        .type-btn {
+            padding: 0.9rem 1rem; border-radius: 12px; border: 2px solid var(--border-light, #e2e8f0);
+            background: #f8fafc; font-weight: 700; font-family: inherit; cursor: pointer; color: #334155;
+        }
+        .type-btn small { display: block; font-weight: 500; color: #94a3b8; margin-top: 2px; }
+        .type-btn.active { border-color: #1e293b; background: #fff; }
+        .template-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+            padding: 1rem; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border-light, #e2e8f0); margin-bottom: 1rem;
+        }
+        .btn-template {
+            white-space: nowrap; padding: 0.6rem 1rem; border-radius: 10px; background: #1e293b; color: #fff;
+            text-decoration: none; font-weight: 700; font-size: 0.85rem;
+        }
         .header-tag {
             font-family: monospace;
             background: #e2e8f0;
@@ -145,7 +160,7 @@
         <header>
             <div class="page-title">
                 <h1>Import <span style="color: var(--primary-blue);">Products</span></h1>
-                <p>Bulk upload books and inventory items from a CSV file.</p>
+                <p>Bulk upload books or other products from a CSV file.</p>
             </div>
             <div class="header-tools">
                 <a href="inventory.php" class="btn-secondary" style="border: 1px solid var(--border-light); padding: 0.8rem 1.2rem; border-radius: 10px; font-weight: 600; text-decoration: none; color: inherit;">
@@ -157,6 +172,26 @@
         <main style="padding: 2rem;">
             <div class="import-card">
                 <form id="importForm">
+                    <input type="hidden" name="import_type" id="importType" value="books">
+                    <div class="type-switch">
+                        <button type="button" class="type-btn active" data-type="books" onclick="setImportType('books')">
+                            <i class="fa-solid fa-book"></i> Books <small>বই</small>
+                        </button>
+                        <button type="button" class="type-btn" data-type="items" onclick="setImportType('items')">
+                            <i class="fa-solid fa-box"></i> Other Products <small>অন্যান্য প্রোডাক্ট</small>
+                        </button>
+                    </div>
+
+                    <div class="template-row">
+                        <div>
+                            <strong id="templateTitle">Books CSV template</strong>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Same template as the website admin. Fill it and upload here or there.</div>
+                        </div>
+                        <a id="templateLink" href="../../api/controllers/ProductImportController.php?action=template&type=books" class="btn-template">
+                            <i class="fa-solid fa-download"></i> Download
+                        </a>
+                    </div>
+
                     <div class="upload-area" id="dropZone">
                         <i class="fa-solid fa-box-open"></i>
                         <h3 style="margin-bottom: 0.5rem;">Select Product CSV</h3>
@@ -168,20 +203,28 @@
                         Selected: <span id="fileName"></span>
                     </div>
 
-                    <div class="mapping-info">
-                        <h4>Required CSV Headers:</h4>
+                    <div class="mapping-info" id="mapBooks">
+                        <h4>Required columns:</h4>
                         <ul class="mapping-list">
-                            <li><span>Product Name</span> <span class="header-tag">name</span></li>
-                            <li><span>Category (Book/Other)</span> <span class="header-tag">category</span></li>
-                            <li><span>Barcode / ISBN</span> <span class="header-tag">barcode</span></li>
-                            <li><span>Selling Price</span> <span class="header-tag">selling_price</span></li>
-                            <li><span>Purchase Price</span> <span class="header-tag">purchase_price</span></li>
-                            <li><span>Stock Quantity</span> <span class="header-tag">opening_stock_qty</span></li>
-                            <li><span>Author (for Books)</span> <span class="header-tag">author</span></li>
-                            <li><span>Subcategory / Genre</span> <span class="header-tag">subcategory</span></li>
+                            <li><span>Title (Bangla)</span> <span class="header-tag">title</span></li>
+                            <li><span>Author (Bangla)</span> <span class="header-tag">author</span></li>
+                            <li><span>ISBN (unique)</span> <span class="header-tag">isbn</span></li>
+                            <li><span>Sell Price / MRP</span> <span class="header-tag">sell_price</span></li>
                         </ul>
                         <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 10px;">
-                            * If category is "Book", the item will be added to the Books table.
+                            * <strong>discount_price</strong> = price after discount (optional). <strong>category</strong> must be "Books" or a sub-category of it.
+                            Empty title_en / author_en are copied from title / author. Same ISBN, or same title + author, is skipped.
+                        </p>
+                    </div>
+                    <div class="mapping-info" id="mapItems" style="display: none;">
+                        <h4>Required columns:</h4>
+                        <ul class="mapping-list">
+                            <li><span>Product Name</span> <span class="header-tag">name</span></li>
+                            <li><span>Sell Price</span> <span class="header-tag">sell_price</span></li>
+                        </ul>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 10px;">
+                            * A new <strong>category</strong> is created when not found (book categories are not allowed).
+                            Empty <strong>barcode</strong> is auto-generated. Same barcode is skipped.
                         </p>
                     </div>
 
@@ -196,6 +239,20 @@
     </div>
 
     <script>
+        function esc(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function setImportType(type) {
+            document.getElementById('importType').value = type;
+            document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+            document.getElementById('templateLink').href = '../../api/controllers/ProductImportController.php?action=template&type=' + type;
+            document.getElementById('templateTitle').textContent = type === 'items' ? 'Other Products CSV template' : 'Books CSV template';
+            document.getElementById('mapBooks').style.display = type === 'items' ? 'none' : 'block';
+            document.getElementById('mapItems').style.display = type === 'items' ? 'block' : 'none';
+            document.getElementById('results').style.display = 'none';
+        }
+
         const csvFile = document.getElementById('csvFile');
         const fileInfo = document.getElementById('fileInfo');
         const fileName = document.getElementById('fileName');
@@ -228,24 +285,24 @@
 
                 if (data.success) {
                     results.className = 'results-box success-box';
-                    results.innerHTML = `
-                        <div style="font-weight: 800; margin-bottom: 5px;">Import Successful!</div>
-                        <div>Successfully imported <strong>${data.count}</strong> items.</div>
-                        ${data.skipped > 0 ? `<div style="margin-top: 5px;">Skipped <strong>${data.skipped}</strong> existing items (duplicates).</div>` : ''}
-                        ${data.errors.length > 0 ? `
-                            <div style="margin-top: 10px; font-size: 0.8rem; color: #991b1b;">
-                                <strong>Errors (${data.errors.length}):</strong>
-                                <ul style="margin-top: 5px; padding-left: 15px;">
-                                    ${data.errors.map(err => `<li>${err}</li>`).join('')}
+                    const list = (title, arr, color) => arr && arr.length ? `
+                            <div style="margin-top: 10px; font-size: 0.8rem; color: ${color};">
+                                <strong>${title} (${arr.length}):</strong>
+                                <ul style="margin-top: 5px; padding-left: 15px; max-height: 220px; overflow-y: auto;">
+                                    ${arr.map(x => `<li>${esc(x)}</li>`).join('')}
                                 </ul>
-                            </div>
-                        ` : ''}
+                            </div>` : '';
+                    results.innerHTML = `
+                        <div style="font-weight: 800; margin-bottom: 5px;">Import finished</div>
+                        <div>${esc(data.message)}</div>
+                        ${list('Notes', data.notes, '#075985')}
+                        ${list('Skipped rows', data.errors, '#991b1b')}
                     `;
                 } else {
                     results.className = 'results-box error-box';
                     results.innerHTML = `
                         <div style="font-weight: 800; margin-bottom: 5px;">Import Failed</div>
-                        <div>${data.message}</div>
+                        <div>${esc(data.message || data.error)}</div>
                     `;
                 }
             } catch (error) {

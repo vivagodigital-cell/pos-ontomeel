@@ -623,7 +623,38 @@
         }
         .bk-switch input:checked + .bk-slider { background: #1e293b; }
         .bk-switch input:checked + .bk-slider:before { transform: translateX(20px); }
-        .book-only.hidden { display: none !important; }
+        .book-only.hidden, .item-only.hidden { display: none !important; }
+        .bk-hint { font-size: 0.7rem; color: #94a3b8; }
+        /* Same height for every single-line field so rows line up */
+        .bk-field:not(textarea) { height: 44px; }
+        .bk-field[type="file"] { padding: 9px 12px; font-size: 0.8rem; cursor: pointer; }
+        .bk-field[type="file"]::file-selector-button {
+            margin-right: 10px; padding: 4px 10px; border: none; border-radius: 6px;
+            background: #e2e8f0; color: #1e293b; font-weight: 600; cursor: pointer;
+        }
+        .bk-label { min-height: 16px; display: flex; gap: 4px; align-items: center; }
+        @media (max-width: 960px) {
+            .bk-grid-3, .bk-grid-4 { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 600px) {
+            #addItemForm { padding: 20px 16px !important; }
+            .bk-grid-2, .bk-grid-3, .bk-grid-4, .kind-switch { grid-template-columns: 1fr; }
+            .bk-span-2 { grid-column: auto; }
+        }
+        .kind-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .kind-btn {
+            display: flex; align-items: center; gap: 14px; text-align: left;
+            padding: 16px 18px; border-radius: 14px; cursor: pointer;
+            background: #f8fafc; border: 2px solid #e2e8f0; color: #475569;
+            font-family: inherit; transition: 0.18s;
+        }
+        .kind-btn i { font-size: 1.3rem; }
+        .kind-btn strong { display: block; font-size: 0.95rem; color: #1e293b; }
+        .kind-btn small { display: block; font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+        .kind-btn.active { border-color: #1e293b; background: #fff; box-shadow: 0 4px 14px -4px rgba(30,41,59,0.25); }
+        .kind-btn.active i { color: #2563eb; }
+        .kind-btn:disabled { cursor: not-allowed; opacity: 0.55; }
+        .kind-btn.active:disabled { opacity: 1; }
         
         
         
@@ -706,6 +737,7 @@
 <body>
 
     <script src="../assets/sidebar.js?v=2.3"></script>
+    <script src="../assets/supplier-picker.js?v=1.0"></script>
 
     <div class="main-wrapper">
         <header>
@@ -788,7 +820,7 @@
 
     <!-- Add/Edit Modal -->
     <div class="modal-overlay" id="addModal" style="display:none; overflow-y:auto; padding:24px 16px; align-items:flex-start;">
-        <div id="modalBox" style="width:100%; max-width:900px; margin:0 auto; background:#fff; border-radius:20px; box-shadow:0 30px 80px -12px rgba(0,0,0,0.25); overflow:hidden;">
+        <div id="modalBox" style="width:100%; max-width:980px; margin:0 auto; background:#fff; border-radius:20px; box-shadow:0 30px 80px -12px rgba(0,0,0,0.25); overflow:hidden;">
 
             <!-- Header -->
             <div style="background:#1e293b; padding:24px 32px; display:flex; align-items:center; justify-content:space-between;">
@@ -802,157 +834,221 @@
             </div>
 
             <!-- Form -->
-            <form id="addItemForm" onsubmit="handleSave(event)" style="padding:28px 32px; display:flex; flex-direction:column; gap:24px;">
+            <form id="addItemForm" onsubmit="handleSave(event)" enctype="multipart/form-data" style="padding:28px 32px; display:flex; flex-direction:column; gap:24px;">
                 <input type="hidden" id="editId" name="id" value="">
                 <input type="hidden" id="editSourceTable" name="source_table" value="">
+                <input type="hidden" id="productKind" name="product_kind" value="book">
+
+                <!-- Product type: same split as the website admin (Books / Other Products) -->
+                <div>
+                    <div class="bk-section-label"><span class="bk-section-line"></span><span>What are you adding?</span></div>
+                    <div class="kind-switch" style="margin-top:14px;">
+                        <button type="button" class="kind-btn active" data-kind="book" onclick="setProductKind('book')">
+                            <i class="fa-solid fa-book"></i>
+                            <span><strong>Book</strong><small>বই</small></span>
+                        </button>
+                        <button type="button" class="kind-btn" data-kind="item" onclick="setProductKind('item')">
+                            <i class="fa-solid fa-box"></i>
+                            <span><strong>Other Product</strong><small>অন্যান্য প্রোডাক্ট (stationery, gift…)</small></span>
+                        </button>
+                    </div>
+                    <p id="kindLockedNote" class="bk-hint" style="display:none; margin-top:8px;">Type cannot be changed while editing.</p>
+                </div>
 
                 <!-- Section 1: Basic Info -->
                 <div>
                     <div class="bk-section-label"><span class="bk-section-line"></span><span>Basic Information</span></div>
-                    <div class="bk-grid-2" style="margin-top:14px;">
-                        <div class="bk-group">
-                            <label class="bk-label">Title (Main)</label>
-                            <input type="text" name="title" id="itemTitle" placeholder="Enter item name" class="bk-field">
+                    <div class="bk-grid-3" style="margin-top:14px;">
+                        <div class="bk-group" id="grpTitle">
+                            <label class="bk-label"><span class="book-only">Title (Bangla)</span><span class="item-only">Product Name</span> <span class="bk-req">*</span></label>
+                            <input type="text" name="title" id="itemTitle" data-req="both" placeholder="e.g. পথের পাঁচালী" class="bk-field">
                         </div>
                         <div class="bk-group book-only">
-                            <label class="bk-label">Title (English)</label>
-                            <input type="text" name="title_en" id="itemTitleEn" placeholder="Enter English title" class="bk-field">
+                            <label class="bk-label">Title (English) <span class="bk-req">*</span></label>
+                            <input type="text" name="title_en" id="itemTitleEn" data-req="book" placeholder="e.g. Pather Panchali" class="bk-field">
                         </div>
                         <div class="bk-group book-only">
-                            <label class="bk-label">Subtitle / Series</label>
-                            <input type="text" name="subtitle" id="itemSubtitle" placeholder="e.g. Part 1, Special Edition" class="bk-field">
+                            <label class="bk-label">Subtitle</label>
+                            <input type="text" name="subtitle" id="itemSubtitle" placeholder="Optional" class="bk-field">
+                        </div>
+                        <div class="bk-group book-only">
+                            <label class="bk-label">Author (Bangla) <span class="bk-req">*</span></label>
+                            <input type="text" name="author" id="itemAuthor" data-req="book" placeholder="লেখকের নাম" class="bk-field">
+                        </div>
+                        <div class="bk-group book-only">
+                            <label class="bk-label">Author (English) <span class="bk-req">*</span></label>
+                            <input type="text" name="author_en" id="itemAuthorEn" data-req="book" placeholder="Author name in English" class="bk-field">
+                        </div>
+                        <div class="bk-group book-only">
+                            <label class="bk-label">Translator / Co-Author</label>
+                            <input type="text" name="co_author" id="itemCoAuthor" placeholder="Optional" class="bk-field">
                         </div>
                         <div class="bk-group">
-                            <label class="bk-label">Item Category</label>
-                            <select name="item_type" id="itemType" class="bk-field">
-                                <!-- Dynamic Options -->
+                            <label class="bk-label">Category <span class="bk-req book-only">*</span></label>
+                            <select name="category_id" id="itemCategory" data-req="book" class="bk-field">
+                                <!-- Filled by loadInventoryCategories() -->
                             </select>
                         </div>
                         <div class="bk-group book-only">
                             <label class="bk-label">Genre</label>
-                            <input type="text" name="genre" id="itemGenre" placeholder="e.g. Thriller, Biography" class="bk-field">
+                            <input type="text" name="genre" id="itemGenre" placeholder="e.g. Classic, Thriller" class="bk-field">
                         </div>
                         <div class="bk-group book-only">
                             <label class="bk-label">Language</label>
-                            <input type="text" name="language" id="itemLanguage" placeholder="e.g. Bangla, English" class="bk-field">
-                        </div>
-                        <div class="bk-group bk-span-2">
-                            <label class="bk-label">Description</label>
-                            <textarea name="description" id="itemDescription" rows="3" placeholder="Write a summary or notes..." class="bk-field" style="resize:none;"></textarea>
+                            <input type="text" name="language" id="itemLanguage" value="Bengali" placeholder="e.g. Bengali, English" class="bk-field">
                         </div>
                     </div>
                 </div>
 
-                <!-- Section 2: Authors & Publication -->
-                <div>
-                    <div class="bk-section-label book-only" id="secPubLabel"><span class="bk-section-line"></span><span>Authors &amp; Publication</span></div>
+                <!-- Section 2: Publication (books only) -->
+                <div class="book-only">
+                    <div class="bk-section-label"><span class="bk-section-line"></span><span>Publication &amp; Physical</span></div>
                     <div class="bk-grid-3" style="margin-top:14px;">
-                        <div class="bk-group book-only">
-                            <label class="bk-label">Author (Bangla)</label>
-                            <input type="text" name="author" id="itemAuthor" placeholder="লেখকের নাম" class="bk-field">
-                        </div>
-                        <div class="bk-group book-only">
-                            <label class="bk-label">Author (English)</label>
-                            <input type="text" name="author_en" id="itemAuthorEn" placeholder="Author name" class="bk-field">
-                        </div>
-                        <div class="bk-group book-only">
-                            <label class="bk-label">Co-Author</label>
-                            <input type="text" name="co_author" id="itemCoAuthor" placeholder="Secondary author" class="bk-field">
-                        </div>
-                        <div class="bk-group book-only">
+                        <div class="bk-group">
                             <label class="bk-label">Publisher</label>
-                            <input type="text" name="publisher" id="itemPublisher" placeholder="e.g. Oprokash" class="bk-field">
+                            <input type="text" name="publisher" id="itemPublisher" placeholder="Publisher name" class="bk-field">
                         </div>
-                        <div class="bk-group book-only">
+                        <div class="bk-group">
                             <label class="bk-label">Publish Year</label>
-                            <input type="text" name="publish_year" id="itemYear" placeholder="e.g. 2024" class="bk-field">
+                            <input type="text" name="publish_year" id="itemYear" placeholder="e.g. 2024" maxlength="4" class="bk-field">
                         </div>
-                        <div class="bk-group book-only">
+                        <div class="bk-group">
                             <label class="bk-label">Edition</label>
-                            <input type="text" name="edition" id="itemEdition" placeholder="1st / Revised" class="bk-field">
+                            <input type="text" name="edition" id="itemEdition" placeholder="e.g. 1st" class="bk-field">
                         </div>
                         <div class="bk-group">
-                            <label class="bk-label">ISBN / Barcode</label>
-                            <input type="text" name="isbn" id="itemBarcode" placeholder="e.g. 978-..." class="bk-field">
+                            <label class="bk-label">ISBN <span class="bk-req">*</span></label>
+                            <input type="text" name="isbn" id="itemIsbn" data-req="book" placeholder="e.g. 9789849128456" class="bk-field">
+                            <span class="bk-hint">Must be unique. Used for barcode scan.</span>
                         </div>
                         <div class="bk-group">
-                            <label class="bk-label">Supplier Name</label>
-                            <input type="text" name="supplier_name" id="itemSupplier" placeholder="e.g. Book Palace" class="bk-field">
-                        </div>
-                        <div class="bk-group book-only">
                             <label class="bk-label">Format</label>
                             <select name="format" id="itemFormat" class="bk-field">
-                                <option value="">— Select Format —</option>
                                 <option value="Paperback">Paperback</option>
                                 <option value="Hardcover">Hardcover</option>
                                 <option value="E-book">E-book</option>
                             </select>
                         </div>
+                        <div class="bk-group">
+                            <label class="bk-label">Pages</label>
+                            <input type="number" name="page_count" id="itemPageCount" placeholder="e.g. 250" min="0" class="bk-field">
+                        </div>
+                        <div class="bk-group">
+                            <label class="bk-label">Condition</label>
+                            <select name="book_condition" id="itemCondition" class="bk-field">
+                                <option value="New">New</option>
+                                <option value="Used">Used</option>
+                                <option value="Damaged">Damaged</option>
+                            </select>
+                        </div>
+                        <div class="bk-group">
+                            <label class="bk-label">Shelf Location</label>
+                            <input type="text" name="shelf_location" id="itemShelf" placeholder="e.g. Shelf-A1" class="bk-field">
+                        </div>
+                        <div class="bk-group">
+                            <label class="bk-label">Rack Number</label>
+                            <input type="text" name="rack_number" id="itemRack" placeholder="e.g. Rack-03" class="bk-field">
+                        </div>
                     </div>
                 </div>
 
-                <!-- Section 3: Stock, Physical & Pricing -->
+                <!-- Section 3: Price & Stock -->
                 <div>
-                    <div class="bk-section-label"><span class="bk-section-line"></span><span>Stock, Physical &amp; Pricing</span></div>
-                    <div class="bk-grid-4" style="margin-top:14px;">
-                        <div class="bk-group book-only">
-                            <label class="bk-label">Condition</label>
-                            <select name="book_condition" id="itemCondition" class="bk-field">
-                                <option value="New">✨ New</option>
-                                <option value="Used">📖 Used</option>
-                                <option value="Damaged">⚠️ Damaged</option>
-                            </select>
-                        </div>
-                        <div class="bk-group book-only">
-                            <label class="bk-label">Page Count</label>
-                            <input type="number" name="page_count" id="itemPageCount" placeholder="e.g. 320" min="1" class="bk-field">
-                        </div>
-                        <div class="bk-group book-only">
-                            <label class="bk-label">Shelf Location</label>
-                            <input type="text" name="shelf_location" id="itemShelf" placeholder="e.g. A1" class="bk-field">
-                        </div>
-                        <div class="bk-group book-only">
-                            <label class="bk-label">Rack Number</label>
-                            <input type="text" name="rack_number" id="itemRack" placeholder="e.g. R-12" class="bk-field">
-                        </div>
+                    <div class="bk-section-label"><span class="bk-section-line"></span><span>Price, Stock &amp; Supplier</span></div>
+                    <div class="bk-grid-3" style="margin-top:14px;">
                         <div class="bk-group">
-                            <label class="bk-label">Stock Qty</label>
-                            <input type="number" name="stock_qty" id="itemStock" value="0" min="0" class="bk-field">
+                            <label class="bk-label">Sell Price / MRP (BDT) <span class="bk-req">*</span></label>
+                            <input type="number" name="sell_price" id="itemPrice" data-req="both" min="0" step="any" placeholder="e.g. 500" class="bk-field bk-field-price">
                         </div>
-                        <div class="bk-group">
-                            <label class="bk-label">Min Stock Level</label>
-                            <input type="number" name="min_stock_level" id="itemMinStock" value="5" min="0" class="bk-field">
-                        </div>
-                        <div class="bk-group">
-                            <label class="bk-label">Sell Price (BDT)</label>
-                            <input type="number" name="sell_price" id="itemPrice" value="0" min="0" step="0.01" class="bk-field bk-field-price">
+                        <div class="bk-group book-only">
+                            <label class="bk-label">Discount Price (BDT)</label>
+                            <input type="number" name="discount_price" id="itemDiscount" min="0" step="any" placeholder="e.g. 420" class="bk-field">
+                            <span class="bk-hint">Price after discount. Empty = no discount.</span>
                         </div>
                         <div class="bk-group">
                             <label class="bk-label">Purchase Price (BDT)</label>
-                            <input type="number" name="purchase_price" id="itemCost" value="0" min="0" step="0.01" class="bk-field">
+                            <input type="number" name="purchase_price" id="itemCost" min="0" step="any" placeholder="e.g. 300" class="bk-field">
+                        </div>
+                        <div class="bk-group">
+                            <label class="bk-label">Stock Qty <span class="bk-req">*</span></label>
+                            <input type="number" name="stock_qty" id="itemStock" data-req="both" value="1" min="0" class="bk-field">
+                        </div>
+                        <div class="bk-group book-only">
+                            <label class="bk-label">Low Stock Alert</label>
+                            <input type="number" name="min_stock_level" id="itemMinStock" value="2" min="0" class="bk-field">
+                        </div>
+                        <div class="bk-group item-only">
+                            <label class="bk-label">Barcode / SKU</label>
+                            <input type="text" name="barcode" id="itemBarcode" placeholder="Empty = auto-generate" class="bk-field">
+                        </div>
+                        <div class="bk-group">
+                            <label class="bk-label">Supplier</label>
+                            <input type="hidden" name="supplier_id" id="itemSupplierId" value="">
+                            <input type="text" name="supplier_name" id="itemSupplier" placeholder="Search supplier…" class="bk-field">
+                        </div>
+                        <div class="bk-group book-only">
+                            <label class="bk-label">Supplier Contact</label>
+                            <input type="text" name="supplier_contact" id="itemSupplierContact" placeholder="Phone or address" class="bk-field">
                         </div>
                     </div>
                 </div>
 
-                <!-- Section 4: Toggles -->
+                <!-- Section 4: Description & Images -->
+                <div>
+                    <div class="bk-section-label"><span class="bk-section-line"></span><span>Description &amp; Images</span></div>
+                    <div class="bk-grid-3" style="margin-top:14px;">
+                        <div class="bk-group" style="grid-column: 1 / -1;">
+                            <label class="bk-label">Description</label>
+                            <textarea name="description" id="itemDescription" rows="3" placeholder="Short summary shown on the website" class="bk-field" style="resize:vertical;"></textarea>
+                        </div>
+                        <div class="bk-group">
+                            <label class="bk-label"><span class="book-only">Cover Image</span><span class="item-only">Product Image</span></label>
+                            <input type="file" name="cover_image" id="itemCoverImage" accept="image/*" class="bk-field">
+                            <span class="bk-hint" id="curCoverImage"></span>
+                        </div>
+                        <div class="bk-group book-only">
+                            <label class="bk-label">Photo 2</label>
+                            <input type="file" name="photo_2" id="itemPhoto2" accept="image/*" class="bk-field">
+                            <span class="bk-hint" id="curPhoto2"></span>
+                        </div>
+                        <div class="bk-group book-only">
+                            <label class="bk-label">Photo 3</label>
+                            <input type="file" name="photo_3" id="itemPhoto3" accept="image/*" class="bk-field">
+                            <span class="bk-hint" id="curPhoto3"></span>
+                        </div>
+                    </div>
+                    <p class="bk-hint" style="margin-top:8px;">Images are converted to WebP. On edit, leave empty to keep the current image.</p>
+                </div>
+
+                <!-- Section 5: Toggles -->
                 <div style="display:flex; gap:14px; flex-wrap:wrap;">
-                    <label class="bk-toggle-card book-only">
+                    <label class="bk-toggle-card">
                         <div>
-                            <p class="bk-toggle-title">Enable Borrowing</p>
-                            <p class="bk-toggle-sub">Allow students to borrow this book</p>
+                            <p class="bk-toggle-title">Show on Website</p>
+                            <p class="bk-toggle-sub">Visible on the public website</p>
                         </div>
                         <div class="bk-switch">
-                            <input type="checkbox" name="is_borrowable" id="itemIsBorrowable" value="1" checked>
+                            <input type="checkbox" name="website" id="itemWebsite" value="1" checked>
                             <span class="bk-slider"></span>
                         </div>
                     </label>
                     <label class="bk-toggle-card book-only">
                         <div>
-                            <p class="bk-toggle-title">Suggest on Website</p>
+                            <p class="bk-toggle-title">Enable Borrowing</p>
+                            <p class="bk-toggle-sub">Members can borrow this book</p>
+                        </div>
+                        <div class="bk-switch">
+                            <input type="checkbox" name="is_borrowable" id="itemIsBorrowable" value="1">
+                            <span class="bk-slider"></span>
+                        </div>
+                    </label>
+                    <label class="bk-toggle-card book-only">
+                        <div>
+                            <p class="bk-toggle-title">Suggested Book</p>
                             <p class="bk-toggle-sub">Feature in website recommendations</p>
                         </div>
                         <div class="bk-switch">
-                            <input type="checkbox" name="is_suggested" id="itemIsSuggested" value="1">
+                            <input type="checkbox" name="is_suggested" id="itemIsSuggested" value="1" checked>
                             <span class="bk-slider"></span>
                         </div>
                     </label>
@@ -1072,7 +1168,7 @@
                 const isProduction = window.location.hostname.includes('ontomeel.com');
                 const imageBasePath = isProduction
                     ? 'https://ontomeel.com/admin/assets/book-images/'
-                    : '../../../bookshop/admin/assets/book-images/';
+                    : '../../../ontomeel.com/admin/assets/book-images/';
 
                 let imgSrc = '';
                 if (item.cover_image) {
@@ -1190,14 +1286,31 @@
             filterItems();
         }
 
+        let inventoryCategories = [];
+        let supplierPicker = null;
+
+        function initSupplierPicker() {
+            supplierPicker = SupplierPicker.attach({
+                input: document.getElementById('itemSupplier'),
+                hidden: document.getElementById('itemSupplierId'),
+                contact: document.getElementById('itemSupplierContact'),
+                listUrl: '../../api/controllers/InventoryController.php?action=listSuppliers',
+                addUrl: '../../api/controllers/InventoryController.php?action=addSupplier',
+                lang: 'en'
+            });
+        }
+
         function openModal(editMode = false) {
             document.getElementById('modalTitle').innerText = editMode ? 'Update Item Details' : 'Add New Item';
             document.getElementById('addModal').style.display = 'flex';
             document.getElementById('addModal').scrollTop = 0;
             document.body.style.overflow = 'hidden';
-            if(!editMode) {
-                document.getElementById('itemType').value = 'Books';
-                toggleBookFields();
+            document.querySelectorAll('.kind-btn').forEach(b => b.disabled = editMode);
+            document.getElementById('kindLockedNote').style.display = editMode ? 'block' : 'none';
+            ['curCoverImage', 'curPhoto2', 'curPhoto3'].forEach(id => document.getElementById(id).textContent = '');
+            if (!editMode) {
+                setProductKind('book');
+                if (supplierPicker) supplierPicker.reset();
             }
         }
 
@@ -1209,72 +1322,126 @@
             document.body.style.overflow = '';
         }
 
+        // Book vs Other Product: show the matching fields, required flags and categories
+        function setProductKind(kind) {
+            kind = kind === 'item' ? 'item' : 'book';
+            document.getElementById('productKind').value = kind;
+            document.querySelectorAll('.kind-btn').forEach(b => b.classList.toggle('active', b.dataset.kind === kind));
+            document.querySelectorAll('.book-only').forEach(el => el.classList.toggle('hidden', kind !== 'book'));
+            document.querySelectorAll('.item-only').forEach(el => el.classList.toggle('hidden', kind !== 'item'));
+            // Hidden fields are disabled so they are not sent with the form
+            document.querySelectorAll('#addItemForm .book-only input, #addItemForm .book-only select, #addItemForm .book-only textarea')
+                .forEach(el => el.disabled = kind !== 'book');
+            document.querySelectorAll('#addItemForm .item-only input, #addItemForm .item-only select, #addItemForm .item-only textarea')
+                .forEach(el => el.disabled = kind !== 'item');
+            document.querySelectorAll('#addItemForm [data-req]').forEach(el => {
+                el.required = el.dataset.req === 'both' || el.dataset.req === kind;
+            });
+            document.getElementById('itemTitle').placeholder = kind === 'book' ? 'e.g. পথের পাঁচালী' : 'e.g. Notebook / Pen / Bookmark';
+            fillCategorySelect(kind);
+        }
+
+        function fillCategorySelect(kind, selectedId = '') {
+            const select = document.getElementById('itemCategory');
+            const wantBook = kind === 'book';
+            const list = inventoryCategories.filter(c => !!parseInt(c.is_book) === wantBook);
+            let html = `<option value="">${wantBook ? '— Select category —' : '— No category —'}</option>`;
+            html += list.map(c => `<option value="${c.id}">${'── '.repeat(parseInt(c.depth) || 0)}${escapeHtml(c.name)}</option>`).join('');
+            select.innerHTML = html;
+            if (selectedId) {
+                select.value = String(selectedId);
+            } else if (wantBook) {
+                const root = list.find(c => ['books', 'book'].includes(String(c.name).toLowerCase()));
+                if (root) select.value = String(root.id);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function setVal(id, val) {
+            document.getElementById(id).value = (val === null || val === undefined) ? '' : val;
+        }
 
         function editItem(item) {
+            // Items from the quick-start cache carry only a few fields; editing them would blank the rest
+            if (!item.product_kind) {
+                toast('Still loading full details. Please try again in a moment.', 'info');
+                return;
+            }
             openModal(true);
+            const kind = item.source_table === 'inventory_items' ? 'item' : 'book';
             document.getElementById('editId').value = item.id;
             document.getElementById('editSourceTable').value = item.source_table || 'books';
-            // Section 1 — Core
-            document.getElementById('itemTitle').value = item.title || '';
-            document.getElementById('itemTitleEn').value = item.title_en || '';
-            document.getElementById('itemSubtitle').value = item.subtitle || '';
-            document.getElementById('itemType').value = item.item_type || 'General';
-            document.getElementById('itemGenre').value = item.genre || '';
-            document.getElementById('itemLanguage').value = item.language || '';
-            document.getElementById('itemDescription').value = item.description || '';
-            // Section 2 — Authors & Publication
-            document.getElementById('itemAuthor').value = item.author || '';
-            document.getElementById('itemAuthorEn').value = item.author_en || '';
-            document.getElementById('itemCoAuthor').value = item.co_author || '';
-            document.getElementById('itemPublisher').value = item.publisher || '';
-            document.getElementById('itemYear').value = item.publish_year || '';
-            document.getElementById('itemEdition').value = item.edition || '';
-            document.getElementById('itemBarcode').value = item.isbn || '';
-            document.getElementById('itemSupplier').value = item.supplier_name || '';
-            document.getElementById('itemFormat').value = item.format || '';
-            // Section 3 — Physical & Stock
-            document.getElementById('itemCondition').value = item.book_condition || 'New';
-            document.getElementById('itemPageCount').value = item.page_count || '';
-            document.getElementById('itemShelf').value = item.shelf_location || '';
-            document.getElementById('itemRack').value = item.rack_number || '';
-            document.getElementById('itemStock').value = item.stock_qty || 0;
-            document.getElementById('itemMinStock').value = item.min_stock_level || 5;
-            document.getElementById('itemPrice').value = item.sell_price || 0;
-            document.getElementById('itemCost').value = item.purchase_price || 0;
-            // Toggles
-            document.getElementById('itemIsBorrowable').checked = parseInt(item.is_borrowable) !== 0;
-            document.getElementById('itemIsSuggested').checked = parseInt(item.is_suggested) === 1;
+            setProductKind(kind);
+            fillCategorySelect(kind, item.category_id || '');
 
-            toggleBookFields();
+            setVal('itemTitle', item.title);
+            setVal('itemPrice', item.sell_price);
+            setVal('itemCost', item.purchase_price);
+            setVal('itemStock', item.stock_qty || 0);
+            if (supplierPicker) supplierPicker.setValue(item.supplier_id || '', item.supplier_name || '');
+            setVal('itemDescription', item.description);
+            document.getElementById('itemWebsite').checked = parseInt(item.website) === 1;
+            if (item.cover_image) document.getElementById('curCoverImage').textContent = 'Current: ' + item.cover_image;
+
+            if (kind === 'item') {
+                setVal('itemBarcode', item.isbn);
+                return;
+            }
+            setVal('itemTitleEn', item.title_en);
+            setVal('itemSubtitle', item.subtitle);
+            setVal('itemAuthor', item.author);
+            setVal('itemAuthorEn', item.author_en);
+            setVal('itemCoAuthor', item.co_author);
+            setVal('itemGenre', item.genre);
+            setVal('itemLanguage', item.language || 'Bengali');
+            setVal('itemPublisher', item.publisher);
+            setVal('itemYear', item.publish_year);
+            setVal('itemEdition', item.edition);
+            setVal('itemIsbn', item.isbn);
+            setVal('itemFormat', item.format || 'Paperback');
+            setVal('itemPageCount', parseInt(item.page_count) || '');
+            setVal('itemCondition', item.book_condition || 'New');
+            setVal('itemShelf', item.shelf_location);
+            setVal('itemRack', item.rack_number);
+            setVal('itemMinStock', item.min_stock_level ?? 2);
+            setVal('itemDiscount', parseFloat(item.discount_price) > 0 ? item.discount_price : '');
+            setVal('itemSupplierContact', item.supplier_contact);
+            document.getElementById('itemIsBorrowable').checked = parseInt(item.is_borrowable) === 1;
+            document.getElementById('itemIsSuggested').checked = parseInt(item.is_suggested) === 1;
+            if (item.photo_2) document.getElementById('curPhoto2').textContent = 'Current: ' + item.photo_2;
+            if (item.photo_3) document.getElementById('curPhoto3').textContent = 'Current: ' + item.photo_3;
         }
 
         async function handleSave(e) {
             e.preventDefault();
             const editId = document.getElementById('editId').value;
+            const kind = document.getElementById('productKind').value;
             const action = editId ? 'updateItem' : 'addItem';
+
+            // Same price rule as the website admin
+            const sell = parseFloat(document.getElementById('itemPrice').value) || 0;
+            const disc = parseFloat(document.getElementById('itemDiscount').value) || 0;
+            if (sell <= 0) { toast('Sell price must be greater than 0', 'error'); return; }
+            if (kind === 'book' && disc > sell) { toast('Discount price cannot be higher than sell price', 'error'); return; }
+            const supErr = supplierPicker ? supplierPicker.validate() : null;
+            if (supErr) { toast(supErr, 'error'); return; }
+
             const btn = document.getElementById('btnSaveItem');
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i>Saving...';
             try {
-                const form = e.target;
-                const formData = new FormData(form);
-                // Collect all text/number/select fields into a plain object
-                const payload = {};
-                for (const [k, v] of formData.entries()) {
-                    payload[k] = v;
-                }
-                // Handle checkboxes explicitly (unchecked ones are not in FormData)
-                payload.is_borrowable = document.getElementById('itemIsBorrowable').checked ? 1 : 0;
-                payload.is_suggested  = document.getElementById('itemIsSuggested').checked ? 1 : 0;
-
+                // multipart/form-data: disabled (hidden) fields and unchecked boxes are left out
+                const formData = new FormData(e.target);
                 const res = await fetch(`../../api/controllers/InventoryController.php?action=${action}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: formData
                 });
                 const data = await res.json();
                 if (data.success) {
-                    toast(editId ? 'Book Updated ✓' : 'Book Added ✓', 'success');
+                    toast(data.message || 'Saved ✓', 'success');
                     closeModal();
                     fetchInventory();
                 } else {
@@ -1333,38 +1500,25 @@
             window.print();
         }
 
-        function toggleBookFields() {
-            const type = document.getElementById('itemType').value;
-            const isBook = (type === 'Books');
-            document.querySelectorAll('.book-only').forEach(el => {
-                if(isBook) el.classList.remove('hidden');
-                else el.classList.add('hidden');
-            });
-        }
-        document.getElementById('itemType').addEventListener('change', toggleBookFields);
-
         async function loadInventoryCategories() {
             try {
-                const res = await fetch('../../api/controllers/SupplierController.php?action=listCategories');
+                const res = await fetch('../../api/controllers/InventoryController.php?action=listCategories');
                 const data = await res.json();
                 if (data.success) {
-                    const categories = data.categories;
-                    
-                    // Populate select
-                    const select = document.getElementById('itemType');
-                    select.innerHTML = categories.map(c => `<option value="${c.name}" data-id="${c.id}">${c.name}</option>`).join('');
+                    inventoryCategories = data.categories || [];
+                    fillCategorySelect(document.getElementById('productKind').value);
 
                     // Populate filters
                     const pillContainer = document.getElementById('filterPills');
                     const allBtn = pillContainer.querySelector('.active');
                     pillContainer.innerHTML = '';
                     pillContainer.appendChild(allBtn);
-                    
-                    categories.forEach(c => {
+
+                    inventoryCategories.forEach(c => {
                         const btn = document.createElement('button');
                         btn.className = 'fpill';
-                        const ico = icons[c.name] || 'box';
-                        btn.innerHTML = `<i class="fa-solid fa-${ico}" style="margin-right:4px;"></i>${c.name}`;
+                        const ico = icons[c.name] || (parseInt(c.is_book) ? 'book' : 'box');
+                        btn.innerHTML = `<i class="fa-solid fa-${ico}" style="margin-right:4px;"></i>${escapeHtml(c.name)}`;
                         btn.onclick = () => setTypeFilter(c.name, btn);
                         pillContainer.appendChild(btn);
                     });
@@ -1380,7 +1534,8 @@
             setInterval(() => {
                 if (!document.hidden) fetchInventory(true);
             }, 25000);
-            toggleBookFields();
+            initSupplierPicker();
+            setProductKind('book');
         }
 
         if (document.readyState === 'loading') {
