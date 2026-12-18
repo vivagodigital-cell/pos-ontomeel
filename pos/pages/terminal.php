@@ -10,9 +10,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="../assets/pos-styles.css?v=2.1">
+    <link rel="stylesheet" href="../assets/vendor/sweetalert2/sweetalert2.min.css">
+    <link rel="stylesheet" href="../assets/pos-category-dropdown.css?v=1.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="../assets/vendor/sweetalert2/sweetalert2.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js" defer></script>
     
     <style>
@@ -1011,44 +1014,6 @@
                     white-space: nowrap;
                 }
 
-                .category-bar {
-                    display: flex;
-                    flex-wrap: wrap;
-                    gap: 6px;
-                    padding: 0.65rem 1.25rem;
-                    flex-shrink: 0;
-                    border-bottom: 1px solid var(--border-light);
-                    background: rgba(248, 250, 252, 0.65);
-                }
-
-                .filter-tab {
-                    padding: 5px 12px;
-                    border-radius: 999px;
-                    border: 1px solid #e2e8f0;
-                    background: white;
-                    color: var(--text-muted);
-                    font-weight: 600;
-                    font-size: 0.74rem;
-                    cursor: pointer;
-                    transition: all 0.18s ease;
-                    white-space: nowrap;
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 5px;
-                }
-
-                .filter-tab:hover {
-                    border-color: var(--primary-blue);
-                    color: var(--primary-blue);
-                    background: #eff6ff;
-                }
-
-                .filter-tab.active {
-                    background: var(--primary-blue);
-                    color: white;
-                    border-color: var(--primary-blue);
-                    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
-                }
             </style>
         </header>
 
@@ -1059,11 +1024,45 @@
                     <div style="font-weight: 700; color: var(--text-header);">Catalog</div>
                     <div id="bookCount" style="font-size: 0.8rem; color: var(--text-muted);">Loading...</div>
                 </div>
-                <!-- Filter tabs -->
-                <div id="categoryTabs" class="category-bar">
-                    <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
-                    <!-- Categories will be loaded here -->
+                <!-- Category toolbar: organized dropdown with search + recent searches -->
+                <div class="category-toolbar">
+                    <div class="cat-toolbar-left">
+                        <div class="cat-dd" id="catDd">
+                            <button class="cat-trigger" id="catTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="catPanel" title="Browse categories">
+                                <span class="cat-trigger-left">
+                                    <span class="cat-trigger-icon" id="catTriggerIcon"><i class="fa-solid fa-layer-group"></i></span>
+                                    <span class="cat-trigger-label" id="catTriggerLabel">All Categories</span>
+                                </span>
+                                <i class="fa-solid fa-chevron-down cat-trigger-chev" aria-hidden="true"></i>
+                            </button>
+
+                            <div class="cat-panel" id="catPanel" hidden>
+                                <div class="cat-search">
+                                    <div class="cat-search-box">
+                                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                        <input type="text" id="catSearchInput" role="combobox" aria-label="Search categories" aria-autocomplete="list" aria-expanded="false" aria-controls="catListbox" placeholder="Search categories..." autocomplete="off" spellcheck="false">
+                                        <button class="cat-search-clear" id="catSearchClear" type="button" aria-label="Clear category search" title="Clear search" hidden><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                </div>
+                                <div class="cat-panel-results" id="catListbox" role="listbox" aria-label="Categories">
+                                    <div class="cat-all-wrap" id="catAllWrap"></div>
+                                    <div class="cat-panel-body" id="catListBody"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="cat-reset" id="catReset" type="button" title="Clear category filter" hidden>
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>Clear</span>
+                        </button>
+                    </div>
+
+                    <span class="cat-toolbar-hint" id="catHint">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span><strong id="catCountLabel">0</strong> categories in <strong id="catGroupLabel">0</strong> groups</span>
+                    </span>
                 </div>
+
                 <div class="browse-grid" id="browseGrid">
                     <!-- Dynamic Content -->
                 </div>
@@ -1458,6 +1457,7 @@
                 renderSkeletons();
             }
 
+            initCategoryDropdown();
             loadTerminalCategories();
             try {
                 const response = await fetch('../../api/controllers/TerminalController.php?action=getBooks');
@@ -1466,6 +1466,7 @@
                     sessionStorage.setItem('pos_terminal_catalog', JSON.stringify(allItems));
                 } catch(e) {}
                 applyFilter();
+                renderCategoryDropdown();
                 updateParkedUI();
 
                 // Check for Quick Reorder from Orders History
@@ -1590,16 +1591,11 @@
         }
 
         let activeFilter = 'all';
-        function setFilter(filter, btn) {
-            activeFilter = filter;
-            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-            btn.classList.add('active');
-            applyFilter();
-        }
 
         function applyFilter() {
-            const query = document.getElementById('bookSearch').value.toLowerCase();
-            let filtered = allItems.filter(item => {
+            const searchValue = document.getElementById('bookSearch').value;
+            const query = searchValue.toLowerCase();
+            const filtered = allItems.filter(item => {
                 const matchQuery = item.title.toLowerCase().includes(query) ||
                     (item.author && item.author.toLowerCase().includes(query)) ||
                     (item.isbn && item.isbn.includes(query)) ||
@@ -1609,9 +1605,49 @@
                 return matchQuery && item.category_name === activeFilter;
             });
 
-            renderBooks(filtered);
+            if (filtered.length === 0 && typeof catEsc === 'function') {
+                const grid = document.getElementById('browseGrid');
+                const q = searchValue.trim();
+                const cat = activeFilter !== 'all' ? activeFilter : '';
+                let title = 'No items found';
+                let message = 'Try a different search or category.';
+                let actionBtn = '';
+
+                if (cat && q) {
+                    title = 'No matches in this category';
+                    message = `Nothing in “${catEsc(cat)}” matches “${catEsc(q)}”.`;
+                    actionBtn = `<button type="button" onclick="handleCatalogEmptyAction('clear-search')">Clear search</button>`;
+                } else if (cat) {
+                    title = 'No items in this category yet';
+                    message = `<strong>${catEsc(cat)}</strong> doesn’t have any active items in the catalog right now.`;
+                    actionBtn = `<button type="button" onclick="handleCatalogEmptyAction('show-all')">Show all categories</button>`;
+                } else if (q) {
+                    title = 'No matches found';
+                    message = `Nothing matches “${catEsc(q)}”. Try another title, author or barcode.`;
+                    actionBtn = `<button type="button" onclick="handleCatalogEmptyAction('clear-search')">Clear search</button>`;
+                }
+
+                grid.innerHTML = `<div class="catalog-empty"><div class="ce-icon"><i class="fa-solid fa-inbox"></i></div><h3>${title}</h3><p>${message}</p>${actionBtn}</div>`;
+                grid.scrollTop = 0;
+            } else {
+                renderBooks(filtered);
+            }
             document.getElementById('bookCount').innerText = `${filtered.length} Items`;
         }
+
+        window.handleCatalogEmptyAction = function (action) {
+            const search = document.getElementById('bookSearch');
+            if (action === 'show-all') {
+                activeFilter = 'all';
+                search.value = '';
+                closeCategoryPanel();
+                renderCategoryTrigger();
+                applyFilter();
+            } else {
+                search.value = '';
+                applyFilter();
+            }
+        };
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
@@ -1629,6 +1665,51 @@
                 toast.classList.add('fade-out');
                 setTimeout(() => toast.remove(), 300);
             }, 4000);
+        }
+
+        const POS_SWAL_BASE = {
+            confirmButtonColor: '#2563eb',
+            cancelButtonColor: '#64748b',
+            customClass: {
+                popup: 'pos-swal-popup',
+                title: 'pos-swal-title',
+                html: 'pos-swal-html',
+                confirmButton: 'pos-swal-btn',
+                cancelButton: 'pos-swal-cancel'
+            }
+        };
+
+        function posAlert(icon, title, text, confirmButtonText = 'Got it') {
+            if (typeof Swal === 'undefined') {
+                showToast(text || title, (icon === 'warning' || icon === 'error') ? 'error' : 'info');
+                return Promise.resolve();
+            }
+            return Swal.fire(Object.assign({}, POS_SWAL_BASE, {
+                icon: icon,
+                title: title,
+                text: text,
+                confirmButtonText: confirmButtonText,
+                buttonsStyling: true
+            }));
+        }
+
+        async function posConfirm(title, text, confirmButtonText = 'Confirm', cancelButtonText = 'Cancel') {
+            if (typeof Swal === 'undefined') {
+                showToast('Confirmation dialog could not load. Please try again.', 'error');
+                return false;
+            }
+            const result = await Swal.fire(Object.assign({}, POS_SWAL_BASE, {
+                icon: 'warning',
+                title: title,
+                text: text,
+                showCancelButton: true,
+                confirmButtonText: confirmButtonText,
+                cancelButtonText: cancelButtonText,
+                reverseButtons: true,
+                focusCancel: true,
+                buttonsStyling: true
+            }));
+            return !!(result && result.isConfirmed);
         }
 
         function numberToWords(number) {
@@ -1800,7 +1881,7 @@
 
         function addToCart(book) {
             if (book.stock_qty <= 0) {
-                alert('This item is currently out of stock.');
+                posAlert('warning', 'Out of stock', 'This item is currently out of stock.');
                 return;
             }
             
@@ -2091,7 +2172,10 @@
 
         async function processReturn() {
             const checks = document.querySelectorAll('.return-check:checked');
-            if (checks.length === 0) return alert("Please select books to return.");
+            if (checks.length === 0) {
+                posAlert('warning', 'Select books first', 'Please select at least one book to return.');
+                return;
+            }
 
             const borrowIds = Array.from(checks).map(c => c.value);
             const btn = document.querySelector('#returnModal .btn-sell');
@@ -2528,9 +2612,10 @@
             `;
         }
 
-        function resumeCart(id) {
+        async function resumeCart(id) {
             if (cart.length > 0) {
-                if (!confirm("Current cart will be overwritten. Proceed?")) return;
+                const proceed = await posConfirm('Replace current cart?', 'Current cart will be overwritten. Proceed?', 'Yes, resume', 'Keep current cart');
+                if (!proceed) return;
             }
 
             const p = parkedCarts.find(x => x.id === id);
@@ -2602,29 +2687,508 @@
             }
         });
 
+        /* ============================================================
+           Category dropdown — grouped categories, search & recent searches
+           ============================================================ */
+        const CATEGORY_HISTORY_KEY = 'pos_terminal_category_history_v1';
+        const CATEGORY_HISTORY_MAX = 5;
+        const CATEGORY_HISTORY_SHOW = 4;
+
+        let terminalCategories = [];
+        let categoryTree = [];
+        let categoryQuery = '';
+        let categoryActiveIndex = -1;
+        let categoryPanelOpen = false;
+        let categoryHistory = loadCategoryHistoryFromStorage();
+
+        function catEsc(value) {
+            return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function catHighlight(text, query) {
+            const q = String(query || '').trim();
+            if (!q) return catEsc(text);
+            const idx = String(text).toLowerCase().indexOf(q.toLowerCase());
+            if (idx < 0) return catEsc(text);
+            return catEsc(String(text).slice(0, idx)) + '<mark>' + catEsc(String(text).slice(idx, idx + q.length)) + '</mark>' + catEsc(String(text).slice(idx + q.length));
+        }
+
+        function loadCategoryHistoryFromStorage() {
+            try {
+                const raw = localStorage.getItem(CATEGORY_HISTORY_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed.filter(x => typeof x === 'string') : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveCategoryHistory() {
+            try {
+                localStorage.setItem(CATEGORY_HISTORY_KEY, JSON.stringify(categoryHistory));
+            } catch (e) { /* storage unavailable */ }
+        }
+
+        function rememberCategory(name) {
+            if (!name || name === 'all') return;
+            categoryHistory = [name].concat(categoryHistory.filter(x => x !== name)).slice(0, CATEGORY_HISTORY_MAX);
+            saveCategoryHistory();
+        }
+
+        function catGroupIcon(name) {
+            const n = String(name || '').toLowerCase();
+            if (n === 'books' || (n.startsWith('book') && !n.includes('bookmark'))) return 'fa-book-open';
+            if (n.includes('stationery')) return 'fa-pen-ruler';
+            if (n.includes('flower')) return 'fa-seedling';
+            if (n.includes('ontojaa')) return 'fa-store';
+            if (n.includes('craft')) return 'fa-palette';
+            if (n.includes('bookmark')) return 'fa-bookmark';
+            if (n.includes('coffee') || n.includes('tea')) return 'fa-mug-hot';
+            if (n.includes('fashion')) return 'fa-shirt';
+            return 'fa-tag';
+        }
+
+        function catTriggerIcon(name) {
+            if (!name) return 'fa-layer-group';
+            const n = String(name).toLowerCase();
+            if (n === 'books') return 'fa-book-open';
+            if (n.includes('stationery')) return 'fa-pen-ruler';
+            if (n.includes('flower')) return 'fa-seedling';
+            if (n.includes('ontojaa')) return 'fa-store';
+            if (n.includes('craft')) return 'fa-palette';
+            if (n.includes('bookmark')) return 'fa-bookmark';
+            if (n.includes('bookends')) return 'fa-bookmark';
+            if (n.includes('coffee') || n.includes('tea')) return 'fa-mug-hot';
+            if (n.includes('fashion')) return 'fa-shirt';
+            if (n.includes('children') || n.includes('non-fiction') || n.includes('politics')) return 'fa-book-open';
+            const isBookChild = categoryTree.some(g => g.parent.name.toLowerCase() === 'books' && g.children.some(ch => ch.name === name));
+            if (isBookChild) return 'fa-feather-pointed';
+            return 'fa-tag';
+        }
+
+        function catGroupKeywords(name) {
+            const n = String(name || '').toLowerCase();
+            const words = [];
+            if (n === 'books' || n.includes('book')) words.push('books boi boighor prokashoni publisher');
+            if (n.includes('stationery') || n.includes('drawing')) words.push('stationery drawing supplies pen pencil khata paper');
+            if (n.includes('flower')) words.push('flowers ful phool');
+            if (n.includes('ontojaa')) words.push('ontojaa lifestyle accessories home');
+            if (n.includes('craft')) words.push('crafts handmade hatha shilpo');
+            if (n.includes('coffee') || n.includes('tea')) words.push('coffee tea cha');
+            if (n.includes('fashion')) words.push('fashion poshak');
+            return words.join(' ');
+        }
+
+        function catChildKeywords(name, parentName) {
+            const n = String(name || '').toLowerCase();
+            const words = [parentName || ''];
+            if (n.includes('children')) words.push('children kids chotoder shishu');
+            if (n.includes('bookends')) words.push('bookends shelf imprint');
+            if (n.includes('non-fiction') || n.includes('politics')) words.push('non fiction politics rajniti');
+            if (n.includes('coffee') || n.includes('tea')) words.push('coffee tea cha');
+            if (n.includes('fashion')) words.push('fashion poshak');
+            if (n.includes('bookmark')) words.push('bookmarks boi chinho');
+            if (parentName && parentName.toLowerCase().includes('book')) words.push('publisher prokashoni prokash');
+            return words.join(' ');
+        }
+
+        function buildCategoryTree(categories) {
+            const list = (categories || []).map((c, idx) => ({
+                id: (c.id !== undefined && c.id !== null && c.id !== '') ? String(c.id) : `cat-${idx}`,
+                name: String(c.name || '').trim(),
+                parent_id: (c.parent_id !== undefined && c.parent_id !== null && c.parent_id !== '' && Number(c.parent_id) > 0) ? String(c.parent_id) : null
+            })).filter(c => c.name);
+
+            const byId = new Map();
+            list.forEach(c => byId.set(c.id, c));
+
+            const childMap = new Map();
+            const parents = [];
+            list.forEach(c => {
+                const parent = c.parent_id !== null ? byId.get(c.parent_id) : null;
+                if (parent) {
+                    if (!childMap.has(parent.id)) childMap.set(parent.id, []);
+                    childMap.get(parent.id).push(c);
+                } else {
+                    parents.push(c);
+                }
+            });
+
+            const groupRank = c => {
+                const n = c.name.toLowerCase();
+                if (n === 'books') return 0;
+                if (n.includes('stationery')) return 1;
+                if (n.includes('flower')) return 2;
+                if (n.includes('ontojaa')) return 3;
+                if (n.includes('craft')) return 4;
+                return 5;
+            };
+
+            const sortKey = name => {
+                const parts = String(name).split(/\s+-\s+/);
+                return (parts.length > 1 ? parts[parts.length - 1] : name).toLowerCase();
+            };
+
+            parents.sort((a, b) => groupRank(a) - groupRank(b) || a.name.localeCompare(b.name));
+
+            return parents.map(parent => {
+                const isBookGroup = groupRank(parent) === 0;
+                const childRank = c => {
+                    if (!isBookGroup) return 0;
+                    const n = c.name.toLowerCase();
+                    if (n === 'bookends' || n.includes('bookends')) return 1;
+                    if (n.startsWith("children's book")) return n.includes('bangla') ? 2 : 3;
+                    if (n.startsWith('non-fiction') || n.includes('politics')) return 4;
+                    return 5;
+                };
+                const children = (childMap.get(parent.id) || []).slice()
+                    .sort((a, b) => childRank(a) - childRank(b) || sortKey(a.name).localeCompare(sortKey(b.name)));
+                return { parent, children, icon: catGroupIcon(parent.name) };
+            });
+        }
+
+        function getCategoryCounts() {
+            const counts = new Map();
+            (allItems || []).forEach(item => {
+                if (item && item.category_name) {
+                    counts.set(item.category_name, (counts.get(item.category_name) || 0) + 1);
+                }
+            });
+            return { counts, total: (allItems || []).length };
+        }
+
+        function renderCategoryTrigger() {
+            const trigger = document.getElementById('catTrigger');
+            if (!trigger) return;
+            const selected = activeFilter !== 'all' ? activeFilter : null;
+            document.getElementById('catTriggerLabel').textContent = selected || 'All Categories';
+            document.getElementById('catTriggerIcon').innerHTML = `<i class="fa-solid ${catTriggerIcon(selected)}"></i>`;
+            trigger.classList.toggle('has-filter', !!selected);
+            trigger.title = selected ? `Category: ${selected}` : 'Browse categories';
+            document.getElementById('catReset').hidden = !selected;
+        }
+
+        function renderCategoryDropdown() {
+            if (!document.getElementById('catPanel')) return;
+            const { counts, total } = getCategoryCounts();
+            const countLabel = document.getElementById('catCountLabel');
+            const groupLabel = document.getElementById('catGroupLabel');
+            if (countLabel) countLabel.textContent = String(terminalCategories.length);
+            if (groupLabel) groupLabel.textContent = String(categoryTree.length);
+
+            const allWrap = document.getElementById('catAllWrap');
+            const body = document.getElementById('catListBody');
+            const searchInput = document.getElementById('catSearchInput');
+            const query = categoryQuery;
+            const q = query.trim();
+            const qLower = q.toLowerCase();
+
+            const matches = (name, extraKeywords) => (String(name) + ' ' + (extraKeywords || '')).toLowerCase().includes(qLower);
+
+            const allSelected = activeFilter === 'all';
+            const allHTML = `
+                <button type="button" class="cat-option is-all ${allSelected ? 'is-selected' : ''}" role="option" aria-selected="${allSelected}" data-category-name="all" tabindex="-1">
+                    <span class="opt-ico"><i class="fa-solid fa-layer-group"></i></span>
+                    <span class="opt-label">All Categories</span>
+                    <span class="opt-count">${total}</span>
+                    <span class="opt-check"><i class="fa-solid fa-check"></i></span>
+                </button>`;
+
+            const parentRowHTML = (group, queryText) => {
+                const name = group.parent.name;
+                const selected = activeFilter === name;
+                const count = counts.get(name) || 0;
+                return `
+                    <button type="button" class="cat-option is-parent ${selected ? 'is-selected' : ''} ${count === 0 ? 'is-zero' : ''}" role="option" aria-selected="${selected}" data-category-name="${catEsc(name)}" tabindex="-1" title="${catEsc(name)}">
+                        <span class="opt-ico"><i class="fa-solid ${group.icon}"></i></span>
+                        <span class="opt-label">${catHighlight(name, queryText)}</span>
+                        <span class="opt-count">${count}</span>
+                        <span class="opt-check"><i class="fa-solid fa-check"></i></span>
+                    </button>`;
+            };
+
+            const childRowHTML = (child, group, queryText) => {
+                const name = child.name;
+                const selected = activeFilter === name;
+                const count = counts.get(name) || 0;
+                return `
+                    <button type="button" class="cat-option is-child ${selected ? 'is-selected' : ''} ${count === 0 ? 'is-zero' : ''}" role="option" aria-selected="${selected}" data-category-name="${catEsc(name)}" tabindex="-1" title="${catEsc(name)}">
+                        <span class="opt-ico"><span class="opt-dot"></span></span>
+                        <span class="opt-label">${catHighlight(name, queryText)}</span>
+                        <span class="opt-count">${count}</span>
+                        <span class="opt-check"><i class="fa-solid fa-check"></i></span>
+                    </button>`;
+            };
+
+            const parentNameOf = name => {
+                for (const g of categoryTree) {
+                    if (g.children.some(ch => ch.name === name)) return g.parent.name;
+                }
+                return '';
+            };
+
+            const recentRowHTML = name => {
+                const parentName = parentNameOf(name);
+                const selected = activeFilter === name;
+                return `
+                    <button type="button" class="cat-option is-recent ${selected ? 'is-selected' : ''}" role="option" aria-selected="${selected}" data-category-name="${catEsc(name)}" data-recent="1" tabindex="-1" title="Show ${catEsc(name)} again">
+                        <span class="opt-ico"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                        <span class="opt-label">${catEsc(name)}</span>
+                        ${parentName ? `<span class="opt-trail" title="${catEsc(parentName)}">${catEsc(parentName)}</span>` : ''}
+                        ${selected ? '<span class="opt-check"><i class="fa-solid fa-check"></i></span>' : '<i class="fa-solid fa-chevron-right opt-chev" aria-hidden="true"></i>'}
+                    </button>`;
+            };
+
+            const validHistory = categoryHistory
+                .filter((name, idx, arr) => arr.indexOf(name) === idx && terminalCategories.some(c => c.name === name))
+                .slice(0, CATEGORY_HISTORY_SHOW);
+
+            const recentSectionHTML = `
+                <div class="cat-recent-section">
+                    <div class="cat-section-head">
+                        <span class="cat-section-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent searches</span>
+                        ${validHistory.length ? '<button class="cat-clear-history" type="button" id="catClearHistory">Clear</button>' : ''}
+                    </div>
+                    ${validHistory.length
+                        ? validHistory.map(recentRowHTML).join('')
+                        : '<div class="cat-recent-empty"><i class="fa-solid fa-clock-rotate-left"></i><span>No recent searches yet. Categories you search or open will appear here.</span></div>'}
+                </div>`;
+
+            const groups = [];
+
+            if (!q) {
+                allWrap.hidden = false;
+                allWrap.classList.add('has-border');
+                allWrap.innerHTML = allHTML;
+
+                if (categoryTree.length === 0) {
+                    body.innerHTML = recentSectionHTML + `
+                        <div class="cat-no-results" role="status">
+                            <div class="nr-ico"><i class="fa-solid fa-layer-group"></i></div>
+                            <strong>No categories loaded</strong>
+                            <p>Refresh the page to load the catalog categories.</p>
+                        </div>`;
+                    return;
+                }
+
+                categoryTree.forEach(group => {
+                    groups.push(`<div class="cat-group">${parentRowHTML(group, '')}${group.children.map(ch => childRowHTML(ch, group, '')).join('')}</div>`);
+                });
+                body.innerHTML = recentSectionHTML + groups.join('');
+            } else {
+                allWrap.hidden = true;
+                allWrap.classList.remove('has-border');
+                allWrap.innerHTML = '';
+
+                categoryTree.forEach(group => {
+                    const groupMatch = matches(group.parent.name, catGroupKeywords(group.parent.name));
+                    const matchedChildren = group.children.filter(ch => matches(ch.name, catChildKeywords(ch.name, group.parent.name)));
+                    if (!groupMatch && matchedChildren.length === 0) return;
+
+                    let inner = '';
+                    if (groupMatch) {
+                        inner += parentRowHTML(group, query);
+                    } else {
+                        inner += `<div class="cat-group-caption"><i class="fa-solid ${group.icon}"></i><span>${catEsc(group.parent.name)}</span></div>`;
+                    }
+                    inner += matchedChildren.map(ch => childRowHTML(ch, group, query)).join('');
+                    groups.push(`<div class="cat-group">${inner}</div>`);
+                });
+
+                if (groups.length === 0) {
+                    body.innerHTML = `
+                        <div class="cat-no-results" role="status">
+                            <div class="nr-ico"><i class="fa-solid fa-magnifying-glass"></i></div>
+                            <strong>No categories found</strong>
+                            <p>Nothing matches “${catEsc(q)}”. Try “books”, a publisher name, or “bookmark”.</p>
+                            <button type="button" id="catNoResultsClear">Clear search</button>
+                        </div>`;
+                } else {
+                    body.innerHTML = groups.join('');
+                }
+            }
+
+            const options = visibleCategoryOptions();
+            options.forEach((opt, idx) => { opt.id = `cat-option-${idx + 1}`; });
+
+            if (searchInput) searchInput.setAttribute('aria-expanded', String(categoryPanelOpen));
+            const clearSearchBtn = document.getElementById('catSearchClear');
+            if (clearSearchBtn) clearSearchBtn.hidden = query.length === 0;
+
+            if (categoryActiveIndex >= options.length) categoryActiveIndex = options.length - 1;
+            applyCategoryActiveOption(false);
+        }
+
+        function visibleCategoryOptions() {
+            return Array.from(document.querySelectorAll('#catPanel .cat-option'));
+        }
+
+        function applyCategoryActiveOption(scrollIntoView = true) {
+            const options = visibleCategoryOptions();
+            options.forEach((opt, idx) => opt.classList.toggle('is-focused', idx === categoryActiveIndex));
+            const input = document.getElementById('catSearchInput');
+            if (!input) return;
+
+            if (categoryActiveIndex >= 0 && categoryActiveIndex < options.length) {
+                const active = options[categoryActiveIndex];
+                if (scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+                input.setAttribute('aria-activedescendant', active.id);
+            } else {
+                input.removeAttribute('aria-activedescendant');
+            }
+        }
+
+        function openCategoryPanel() {
+            if (categoryPanelOpen) return;
+            const panel = document.getElementById('catPanel');
+            const trigger = document.getElementById('catTrigger');
+            const input = document.getElementById('catSearchInput');
+            if (!panel || !trigger || !input) return;
+
+            categoryPanelOpen = true;
+            categoryQuery = '';
+            categoryActiveIndex = -1;
+            input.value = '';
+            renderCategoryDropdown();
+
+            panel.hidden = false;
+            trigger.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+            input.setAttribute('aria-expanded', 'true');
+            input.focus({ preventScroll: true });
+        }
+
+        function closeCategoryPanel(focusTrigger = false) {
+            if (!categoryPanelOpen) return;
+            categoryPanelOpen = false;
+            const panel = document.getElementById('catPanel');
+            const trigger = document.getElementById('catTrigger');
+            const input = document.getElementById('catSearchInput');
+            if (panel) panel.hidden = true;
+            if (trigger) {
+                trigger.classList.remove('is-open');
+                trigger.setAttribute('aria-expanded', 'false');
+            }
+            if (input) input.setAttribute('aria-expanded', 'false');
+            if (focusTrigger && trigger) trigger.focus({ preventScroll: true });
+        }
+
+        function clearCategorySearch() {
+            const input = document.getElementById('catSearchInput');
+            if (!input) return;
+            input.value = '';
+            categoryQuery = '';
+            categoryActiveIndex = -1;
+            renderCategoryDropdown();
+            input.focus({ preventScroll: true });
+        }
+
+        function setCategoryFilter(name, focusTrigger = false) {
+            const chosen = (!name || name === 'all') ? 'all' : String(name);
+            if (chosen !== 'all' && !terminalCategories.some(c => c.name === chosen)) return;
+
+            activeFilter = chosen;
+            if (chosen !== 'all') rememberCategory(chosen);
+
+            renderCategoryTrigger();
+            if (categoryPanelOpen) closeCategoryPanel(focusTrigger);
+            else if (focusTrigger) {
+                const trigger = document.getElementById('catTrigger');
+                if (trigger) trigger.focus({ preventScroll: true });
+            }
+            applyFilter();
+        }
+
+        function initCategoryDropdown() {
+            const trigger = document.getElementById('catTrigger');
+            const panel = document.getElementById('catPanel');
+            const input = document.getElementById('catSearchInput');
+            if (!trigger || !panel || !input) return;
+
+            renderCategoryTrigger();
+
+            trigger.addEventListener('click', e => {
+                e.stopPropagation();
+                if (categoryPanelOpen) closeCategoryPanel();
+                else openCategoryPanel();
+            });
+
+            trigger.addEventListener('keydown', e => {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    openCategoryPanel();
+                }
+            });
+
+            input.addEventListener('input', () => {
+                categoryQuery = input.value;
+                const hasQuery = categoryQuery.trim().length > 0;
+                categoryActiveIndex = hasQuery ? 0 : -1;
+                renderCategoryDropdown();
+                if (hasQuery) applyCategoryActiveOption(true);
+            });
+
+            input.addEventListener('keydown', e => {
+                const options = visibleCategoryOptions();
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (options.length === 0) return;
+                    categoryActiveIndex = categoryActiveIndex < options.length - 1 ? categoryActiveIndex + 1 : options.length - 1;
+                    applyCategoryActiveOption(true);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    categoryActiveIndex = Math.max(-1, categoryActiveIndex - 1);
+                    applyCategoryActiveOption(true);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (options.length === 0) return;
+                    const idx = (categoryActiveIndex >= 0 && categoryActiveIndex < options.length) ? categoryActiveIndex : 0;
+                    setCategoryFilter(options[idx].dataset.categoryName, true);
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeCategoryPanel(true);
+                } else if (e.key === 'Tab') {
+                    closeCategoryPanel();
+                }
+            });
+
+            panel.addEventListener('click', e => {
+                const option = e.target.closest('.cat-option');
+                if (option) {
+                    setCategoryFilter(option.dataset.categoryName, true);
+                    return;
+                }
+                if (e.target.closest('#catClearHistory')) {
+                    categoryHistory = [];
+                    saveCategoryHistory();
+                    renderCategoryDropdown();
+                    input.focus({ preventScroll: true });
+                    return;
+                }
+                if (e.target.closest('#catNoResultsClear')) {
+                    clearCategorySearch();
+                }
+            });
+
+            document.getElementById('catSearchClear').addEventListener('click', clearCategorySearch);
+            document.getElementById('catReset').addEventListener('click', () => setCategoryFilter('all', true));
+
+            document.addEventListener('click', e => {
+                if (!categoryPanelOpen) return;
+                if (e.target.closest('#catDd')) return;
+                closeCategoryPanel();
+            });
+        }
+
         async function loadTerminalCategories() {
             try {
                 const res = await fetch('../../api/controllers/SupplierController.php?action=listCategories');
                 const data = await res.json();
-                if (data.success) {
-                    const container = document.getElementById('categoryTabs');
-                    const allBtn = container.querySelector('.filter-tab');
-                    container.innerHTML = '';
-                    container.appendChild(allBtn);
-                    
-                    data.categories.forEach(cat => {
-                        const btn = document.createElement('button');
-                        btn.className = 'filter-tab';
-                        let icon = '';
-                        if(cat.name === 'Books') icon = '<i class="fa-solid fa-book"></i>';
-                        else if(cat.name === 'Stationery') icon = '<i class="fa-solid fa-pen-ruler"></i>';
-                        else if(cat.name === 'Inventory') icon = '<i class="fa-solid fa-box-open"></i>';
-                        else icon = '<i class="fa-solid fa-tag"></i>';
-
-                        btn.innerHTML = icon + cat.name;
-                        btn.onclick = () => setFilter(cat.name, btn);
-                        container.appendChild(btn);
-                    });
+                if (data && data.success) {
+                    terminalCategories = Array.isArray(data.categories) ? data.categories : [];
+                    categoryTree = buildCategoryTree(terminalCategories);
+                    renderCategoryDropdown();
                 }
             } catch (e) {
                 console.error("Categories loading error", e);
