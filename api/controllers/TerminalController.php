@@ -488,7 +488,16 @@ try {
             COUNT(DISTINCT o.id) as total_orders,
             COUNT(DISTINCT CASE WHEN o.payment_status = 'Paid' THEN o.id END) as paid_orders,
             COALESCE(SUM(CASE WHEN o.payment_status = 'Paid' THEN o.total_amount ELSE 0 END), 0) as total_sales,
-            COALESCE(SUM(CASE WHEN o.payment_status = 'Paid' THEN o.discount ELSE 0 END), 0) as total_discount
+            COALESCE(SUM(CASE WHEN o.payment_status = 'Paid' THEN o.discount ELSE 0 END), 0) as total_discount,
+            COALESCE(SUM(CASE WHEN o.payment_status = 'Paid' THEN o.subtotal - o.discount ELSE 0 END), 0) as net_sales,
+            COALESCE(SUM(CASE WHEN o.payment_status = 'Paid' THEN (
+                SELECT COALESCE(SUM(oi.quantity * COALESCE(
+                    CASE WHEN oi.item_type = 'Book' OR oi.item_type IS NULL THEN b.purchase_price ELSE inv.unit_cost END, 0)), 0)
+                FROM order_items oi
+                LEFT JOIN books b ON oi.book_id = b.id AND (oi.item_type = 'Book' OR oi.item_type IS NULL)
+                LEFT JOIN inventory_items inv ON oi.book_id = inv.id AND (oi.item_type != 'Book')
+                WHERE oi.order_id = o.id
+            ) ELSE 0 END), 0) as total_cost
             FROM orders o LEFT JOIN members m ON o.member_id = m.id WHERE 1=1";
         
         $sumParams = [];
@@ -525,8 +534,12 @@ try {
             'total_orders' => 0,
             'paid_orders' => 0,
             'total_sales' => 0,
-            'total_discount' => 0
+            'total_discount' => 0,
+            'net_sales' => 0,
+            'total_cost' => 0
         ];
+        // Yield (মুনাফা) = sale price after discount − purchase price
+        $summary['total_yield'] = round((float)$summary['net_sales'] - (float)$summary['total_cost'], 2);
 
         // 2. Book-wise / Item-wise Sales Breakdown for the filtered period
         $bookQuery = "SELECT 

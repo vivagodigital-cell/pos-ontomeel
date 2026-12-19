@@ -878,6 +878,16 @@ renderUserUI(true); ?>
                     <span class="orders-kpi-sub">Discounts applied</span>
                 </div>
             </div>
+            <div class="orders-kpi-card">
+                <div class="orders-kpi-icon icon-mint">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div class="orders-kpi-body">
+                    <span class="orders-kpi-title">Yield (মুনাফা)</span>
+                    <div class="orders-kpi-value" id="kpiTotalYield" style="color: #10b981;">BDT 0.00</div>
+                    <span class="orders-kpi-sub" id="kpiYieldSubtitle" title="Yield = ছাড়ের পর বিক্রয়মূল্য − ক্রয়মূল্য">Net sales − purchase cost</span>
+                </div>
+            </div>
         </div>
 
         <div class="filter-section">
@@ -1082,7 +1092,7 @@ renderUserUI(true); ?>
 
     <script>
         let currentOrders = [];
-        let currentSummary = { total_sales: 0, total_orders: 0, paid_orders: 0, total_items_sold: 0, total_discount: 0 };
+        let currentSummary = { total_sales: 0, total_orders: 0, paid_orders: 0, total_items_sold: 0, total_discount: 0, total_yield: 0, total_cost: 0 };
         let currentBooksSold = [];
         let filteredBooksSold = [];
         let activePreset = 'today';
@@ -1124,7 +1134,7 @@ renderUserUI(true); ?>
                 const data = await res.json();
                 if (data.success) {
                     currentOrders = data.orders || [];
-                    currentSummary = data.summary || { total_sales: 0, total_orders: 0, paid_orders: 0, total_items_sold: 0, total_discount: 0 };
+                    currentSummary = data.summary || { total_sales: 0, total_orders: 0, paid_orders: 0, total_items_sold: 0, total_discount: 0, total_yield: 0, total_cost: 0 };
                     currentBooksSold = data.books_sold || [];
 
                     renderSummaryKPIs();
@@ -1153,6 +1163,14 @@ renderUserUI(true); ?>
             document.getElementById('kpiTotalQty').innerText = totalQty.toLocaleString() + ' Units';
             document.getElementById('kpiTotalOrders').innerText = `${paidOrders} Paid / ${totalOrders} Total`;
             document.getElementById('kpiTotalDiscount').innerText = 'BDT ' + totalDiscount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            // Yield (মুনাফা) = ছাড়ের পর বিক্রয়মূল্য − ক্রয়মূল্য
+            const totalYield = parseFloat(currentSummary.total_yield || 0);
+            const totalCost = parseFloat(currentSummary.total_cost || 0);
+            const yieldEl = document.getElementById('kpiTotalYield');
+            yieldEl.innerText = (totalYield < 0 ? '-BDT ' : 'BDT ') + Math.abs(totalYield).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            yieldEl.style.color = totalYield < 0 ? '#e11d48' : '#10b981';
+            document.getElementById('kpiYieldSubtitle').innerText = 'Cost: BDT ' + totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
             const tabOrdersBadge = document.getElementById('tabOrdersBadge');
             const tabBooksBadge = document.getElementById('tabBooksBadge');
